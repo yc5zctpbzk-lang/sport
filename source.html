@@ -198,6 +198,21 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 .stepper button{width:48px;height:48px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:24px;font-weight:600}
 .stepper b{font-family:var(--display);font-weight:800;font-size:38px;min-width:64px;text-align:center}
 .scard.j .letter{background:rgba(91,214,154,.14);color:var(--ok)}
+.scard.v .letter{background:rgba(255,181,71,.15);color:var(--warn)}
+.vol{display:flex;flex-direction:column;gap:10px}
+.vol .vh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.vol .vh b{font-family:var(--display);font-size:30px;font-weight:800;line-height:1}
+.vol .vh b small{font-size:16px;color:var(--muted);font-weight:700}
+.vbar{display:flex;height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;position:relative}
+.vbar i{display:block;height:100%}
+.vbar .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);opacity:.35}
+.vleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.vleg span{display:inline-flex;align-items:center;gap:5px}.vleg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 16px;border-top:1px solid var(--line)}
+.brow:first-child{border-top:0}
+.brow strong{display:block;font-size:15px}.brow small{color:var(--muted);font-size:12.5px}
+.brow .dose{font-family:var(--display);font-weight:700;font-size:18px;white-space:nowrap;text-align:right}
+.brow.z .dose{color:var(--effort)} .brow.t .dose{color:var(--warn)}
 .scard.lock{opacity:.82;border-style:dashed}
 .scard.lock .letter{background:var(--surface-2);color:var(--muted)}
 .lockbox{padding:16px;border-radius:18px;background:rgba(91,214,154,.08);border:1px solid rgba(91,214,154,.35);display:flex;flex-direction:column;gap:10px}
@@ -446,6 +461,7 @@ details.g[open] summary .plus{transform:rotate(45deg)}
     <div class="weeks" id="weeks" role="group" aria-label="Choisir la semaine"></div>
     <div class="phase"><strong id="phTitle"></strong><p id="phText"></p><button class="calhint" id="calHint" hidden></button></div>
   </div>
+  <div class="card vol" id="vol"></div>
   <div class="card bilan" id="bilan" hidden></div>
   <button class="hintbtn warnb" id="kneeHint" hidden><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="hintbtn gold" id="badgeHint" hidden><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -470,10 +486,11 @@ details.g[open] summary .plus{transform:rotate(45deg)}
   <div class="dstats" id="dStats"></div>
   <div class="adjbox" id="dAdj" hidden></div>
   <div class="lockbox" id="dLock" hidden>
-    <b>Bloc verrouillé</b>
-    <p style="margin:0;font-size:14px">Ces exercices font travailler le genou. Active ce bloc seulement quand ton kiné a validé ces 4 exercices. S’il t’en a donné d’autres, fais les siens.</p>
+    <b id="dLockT">Bloc verrouillé</b>
+    <p style="margin:0;font-size:14px" id="dLockP">Ces exercices font travailler le genou. Active ce bloc seulement quand ton kiné a validé ces 4 exercices. S’il t’en a donné d’autres, fais les siens.</p>
     <button class="okbtn" id="legsOn">Mon kiné a validé ces exercices</button>
   </div>
+  <button class="hintbtn" id="dBikeTip" hidden><span><b>Réglages du vélo et de MyWhoosh</b> : selle, résistance, zones, montre.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="exlist" id="dList"></div>
   <button class="linkbtn" id="legsOff" hidden>Re-verrouiller le bloc jambes</button>
   <p class="hint">Touche un exercice pour voir le tuto. Le chrono enchaîne échauffement, séries, repos et étirements.</p>
@@ -626,7 +643,8 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 
   <details class="g"><summary><h3>Planning chargé</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
     <ul>
-      <li><b>2 séances par semaine suffisent</b> pour progresser au début. La 3<sup>e</sup> est un bonus.</li>
+      <li><b>La semaine type</b> : muscu lundi, mercredi, vendredi (lundi et jeudi en S1–2) · vélo mardi, jeudi, samedi · méditation mardi et jeudi soir · dimanche repos ou gainage.</li>
+      <li><b>2 séances de muscu par semaine suffisent</b> pour progresser au début. La 3<sup>e</sup> est un bonus.</li>
       <li>Les séances s’allongent avec les semaines : environ 20 min en S1–2, 25 à 35 min en S3–5, 40 à 45 min en S6–8.</li>
       <li>Pas le temps ? Fais l’<b>Express</b> (moins de 20 min) plutôt que rien.</li>
       <li>Bloque un créneau fixe dans ton agenda, comme un rendez-vous.</li>
@@ -636,13 +654,34 @@ details.g[open] summary .plus{transform:rotate(45deg)}
     </ul>
   </div></details>
 
-  <details class="g"><summary><h3>Perdre du poids</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
-    <p>La musculation garde ton muscle pendant que tu perds du gras, mais elle brûle peu de calories en elle-même. La perte vient surtout de l’alimentation et de l’activité de tous les jours.</p>
+  <details class="g" open><summary><h3>Perdre du poids</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
+    <p><b>Ton objectif : de 90 à 80–82 kg</b>, soit 8 à 10 kg. À un rythme qui garde le muscle (0,5 à 0,75 kg par semaine), compte <b>3 à 4 mois</b> : fin février à début avril si tu tiens le cap. Plus vite, tu perds aussi du muscle et tu reprends plus facilement.</p>
+    <p><b>Les 3 leviers, par ordre d’effet :</b></p>
     <ul>
-      <li>Repère réaliste : <b>0,5 à 1 kg par semaine</b>, soit 2 à 4 kg en un mois.</li>
-      <li>Marche dès que le kiné l’autorise : les pas comptent plus que tu ne le penses.</li>
-      <li>Une source de protéines à chaque repas aide à garder le muscle et la satiété.</li>
-      <li>Pour un plan alimentaire, un médecin ou un diététicien est le bon interlocuteur.</li>
+      <li><b>L’assiette, d’abord.</b> Un déficit d’environ 500 kcal par jour donne à peu près 0,5 kg par semaine. Le sport seul ne suffit presque jamais : une heure de vélo en zone 2, c’est environ 400 à 600 kcal.</li>
+      <li><b>Le volume d’activité.</b> L’OMS recommande 150 à 300 min par semaine. Pour perdre du poids, vise le haut de la fourchette : l’appli te fait monter de 100 min (S1–2) à 240 min (S7–8), muscu + vélo + gainage. La jauge de l’accueil te montre où tu en es.</li>
+      <li><b>La muscu garde ton muscle</b> pendant que le gras part. À 47 ans, c’est ce qui garde ton métabolisme et ta silhouette : ne la sacrifie pas au cardio.</li>
+    </ul>
+    <p><b>Repères simples :</b></p>
+    <ul>
+      <li>Des protéines à chaque repas, environ <b>1,6 g par kilo</b> d’objectif, soit 130 g par jour (viande, poisson, œufs, laitages, légumineuses).</li>
+      <li>Des légumes à chaque repas, moins de sucre liquide et d’alcool : ce sont souvent les calories les plus faciles à enlever.</li>
+      <li>Dors 7 h ou plus : le manque de sommeil augmente la faim.</li>
+      <li>Marche dans la journée quand le kiné l’autorise : les pas brûlent plus de calories qu’on ne pense.</li>
+      <li>Pèse-toi 1 à 2 fois par semaine, le matin à jeun, et regarde la tendance, pas le chiffre du jour. Mesure ton tour de taille chaque mois : sous 94 cm, le risque cardio-métabolique baisse nettement.</li>
+      <li>Pour un plan alimentaire précis, ou si tu as un traitement, un médecin ou un diététicien est le bon interlocuteur.</li>
+    </ul>
+  </div></details>
+
+  <details class="g"><summary><h3>Vélo et genou</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
+    <p>Le home trainer est le cardio idéal pour toi : <b>aucun impact</b>, effort réglable, et il compte double pour la perte de poids. Il se débloque dans l’appli quand ton kiné l’a validé.</p>
+    <ul>
+      <li><b>Selle</b> : talon sur la pédale en bas, jambe presque tendue. Une selle trop basse fait trop plier le genou.</li>
+      <li><b>Résistance légère, cadence 85 à 95 tr/min</b>, toujours assis. Pas de danseuse ni de grosse côte pour l’instant.</li>
+      <li><b>Zone 2 : 105 à 122</b> bpm environ (calcul pour 47 ans). Tu dois pouvoir parler.</li>
+      <li><b>Progression</b> : 25 min en S1–2, 30 min en S3–4, puis 35 à 45 min avec quelques blocs tempo. 2 séances en S1–2, puis 3 (mardi, jeudi, samedi).</li>
+      <li><b>MyWhoosh</b> : sortie libre sur parcours plat, ou mode ERG. L’appli Sport donne les blocs et la voix, ta Suunto la fréquence cardiaque et les calories.</li>
+      <li>Douleur au-dessus de 3/10 pendant ou le lendemain : séance suivante plus courte et moins résistante, et tu en parles au kiné.</li>
     </ul>
   </div></details>
 
@@ -901,9 +940,25 @@ const SESS={
  B:{id:'B',cls:'b',eye:'Séance B',title:'Tirage',focus:'Dos · Arrière d’épaules · Biceps · Gainage',list:[{id:'row1'},{id:'trx'},{id:'oiseau'},{id:'curl'},{id:'trxy',from:4},{id:'shrug',from:6},{id:'gainlat'}]},
  G:{id:'G',cls:'g',eye:'Gainage',title:'Gainage',focus:'Abdos · Dos · Gainage'},
  X:{id:'X',cls:'x',eye:'Express',title:'Circuit',focus:'Tout le haut du corps, quand tu manques de temps',circuit:['pompes','trx','dev','planche'],work:40,trans:20},
+ V:{id:'V',cls:'v',eye:'Vélo',title:'Home trainer',focus:'Cardio zone 2 sans impact · avec MyWhoosh et ta Suunto',bike:true},
  J:{id:'J',cls:'j',eye:'Bloc jambes',title:'Jambes',focus:'Fessiers · Cuisses · Mollets · validé par ton kiné',list:[{id:'pont'},{id:'clam'},{id:'slr'},{id:'mollets'}],
   warm:[{name:'Marche sur place',tip:'Doucement, sans forcer sur le genou.',d:60,pose:'march'}],cool:[{name:'Respiration lente',tip:'Inspire 4 s, expire 6 s.',d:30}]}
 };
+/* ---------- Vélo (home trainer + MyWhoosh) ---------- */
+const AGE=47,FCMAX=Math.round(208-.7*AGE),Z2=[Math.round(FCMAX*.6),Math.round(FCMAX*.7)],Z3=[Math.round(FCMAX*.7),Math.round(FCMAX*.8)];
+// z = blocs de 5 min en zone 2, t = blocs tempo de 3 min (+ 2 min faciles)
+function bikeCfg(){if(cycle===2)return week===1?{z:4,t:0}:{z:4,t:4};return week<=2?{z:3,t:0}:week<=4?{z:4,t:0}:week===5?{z:3,t:2}:week===6?{z:3,t:3}:{z:4,t:3};}
+function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t;if(a<0){t=0;z=Math.max(2,z-1);}else if(a>0)z+=1;
+ const st=[],cues=['cadence 85 à 95, buste relâché','respire par le ventre, épaules basses','genoux dans l’axe des pieds','pédale rond, sans à-coups','reste assis, mains légères sur le guidon','tu dois pouvoir parler, pas chanter'];
+ st.push({t:'timed',kind:'calm',chip:'Échauffement 1/2',name:'Pédalage très facile',sub:'Résistance minimale, cadence 80 à 85 tr/min. Le genou s’échauffe en douceur.',d:180,bike:1,say:'Résistance minimale, cadence 80 à 85.'});
+ st.push({t:'timed',kind:'calm',chip:'Échauffement 2/2',name:'Monte doucement',sub:'Cadence 85 à 90, respiration plus ample. Tu parles encore facilement.',d:120,bike:1,say:'Monte doucement, cadence 85 à 90.'});
+ for(let i=0;i<z;i++)st.push({t:'timed',kind:'effort',chip:'Zone 2 · bloc '+(i+1)+'/'+z,name:'Endurance',sub:'Zone 2 · '+Z2[0]+' à '+Z2[1]+' bpm · '+cues[i%cues.length],d:300,bike:1,say:'Bloc '+(i+1)+' sur '+z+'. Zone 2. '+cues[i%cues.length].charAt(0).toUpperCase()+cues[i%cues.length].slice(1)+'.'});
+ for(let i=0;i<t;i++){st.push({t:'timed',kind:'effort',chip:'Tempo '+(i+1)+'/'+t,name:'Tempo',sub:'Zone 3 · '+Z3[0]+' à '+Z3[1]+' bpm · un cran de résistance en plus, cadence 85 à 90. Phrases courtes seulement.',d:180,bike:1,say:'Tempo '+(i+1)+'. Un cran de résistance, cadence 85 à 90.'});
+  st.push({t:'timed',kind:'rest',chip:'Récupération',name:'Pédalage facile',sub:'Baisse la résistance, laisse redescendre le cœur.',d:120,bike:1,say:'Récupère, résistance basse.'});}
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 1/3',name:'Pédalage très facile',sub:'Résistance minimale. Le cœur redescend sous '+Z2[0]+' bpm.',d:180,bike:1,say:'Retour au calme. Résistance minimale.'});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 2/3',name:'Étirement quadriceps debout',sub:'Seulement si ton kiné l’autorise : sinon, étire les mollets contre le mur. 20 s par jambe.',d:40});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 3/3',name:'Respiration lente',sub:'Inspire 4 s, expire 6 s.',d:30});
+ return st;}
 const WARM=[
  {name:'Marche sur place',tip:'Balance les bras, respire tranquillement.',d:45,pose:'march'},
  {name:'Cercles de bras',tip:'Petits puis grands, vers l’avant puis vers l’arrière.',d:40,pose:'circles'},
@@ -918,11 +973,11 @@ const COOL=[
  {name:'Respiration lente',tip:'Inspire 4 s, expire 6 s. Laisse le cœur redescendre.',d:30}
 ];
 const PHASES=[
- {to:2,title:'Apprendre les gestes',text:'2 séances par semaine (A puis B). 5 exercices, 2 séries. Technique d’abord. Environ 20 min.'},
- {to:5,title:'Construire le volume',text:'3 séances par semaine en alternant A et B, 3 séries. Un 6e exercice dès la semaine 4. Monte les reps jusqu’au haut de la fourchette. Environ 25 à 35 min.'},
- {to:8,title:'Séance complète',text:'3 séances. Un 7e exercice et 4 séries sur les gros exercices. Tempo plus lent ou version plus dure quand c’est facile. Environ 40 min, 45 max.'}
+ {to:2,title:'Apprendre les gestes',text:'2 séances par semaine (A puis B). 5 exercices, 2 séries. Technique d’abord. Environ 20 min. Plus 2 séances de vélo de 25 min si ton kiné l’a validé.'},
+ {to:5,title:'Construire le volume',text:'3 séances par semaine en alternant A et B, 3 séries. Un 6e exercice dès la semaine 4. Monte les reps jusqu’au haut de la fourchette. Environ 25 à 35 min. Plus 3 séances de vélo de 30 à 35 min.'},
+ {to:8,title:'Séance complète',text:'3 séances. Un 7e exercice et 4 séries sur les gros exercices. Tempo plus lent ou version plus dure quand c’est facile. Environ 40 min, 45 max. Plus 3 séances de vélo de 40 à 45 min.'}
 ];
-let cycle=store.get('cycle',1)===2?2:1, legs=!!store.get('legs',false);
+let cycle=store.get('cycle',1)===2?2:1, legs=!!store.get('legs',false), bike=!!store.get('bike',false);
 const C2PH=[{title:'Cycle 2 · Semaine allégée',text:'La séance complète, mais 2 séries et RIR 3 : ton corps récupère avant de repartir plus fort. Environ 25 à 30 min.'},
  {title:'Cycle 2 · Plus intense',text:'Tous les exercices, 4 séries sur les gros, 3 s à la descente partout et versions « plus dur » des tutos. Environ 40 à 45 min.'}];
 const cfg=w=>cycle===2?(w===1?{sets:2,hold:25,rir:3,phase:C2PH[0]}:{sets:3,hold:30,rir:2,phase:C2PH[1]}):({sets:w<=2?2:3,hold:w<=2?20:(w<=5?25:30),rir:w<=2?3:2,phase:PHASES.find(p=>w<=p.to)});
@@ -949,8 +1004,24 @@ const sideTxt=e=>e.sideLabel==='Jambe'?'Jambe gauche, puis jambe droite':e.sideL
 function lastLog(id){return store.get('last:'+id,null);}
 function defReps(id,set){const l=lastLog(id),e=EX[id];if(l&&l.v&&l.v[set-1]!=null)return l.v[set-1];return Math.round((e.reps[0]+e.reps[1])/2);}
 
+/* ---------- Volume de la semaine ---------- */
+const isMus=x=>x.sid==='A'||x.sid==='B'||x.sid==='X'||x.sid==='J';
+const volTarget=()=>cycle===2?240:week<=2?100:week<=4?150:week<=6?200:240;
+function weekMins(off){const w0=weekStart(new Date());w0.setDate(w0.getDate()-7*(off||0));const w1=new Date(w0);w1.setDate(w1.getDate()+7);
+ const H=store.get('hist',[]).filter(x=>{const t=new Date(x.date);return t>=w0&&t<w1;});const m=f=>Math.round(H.filter(f).reduce((a,x)=>a+(x.dur||0),0)/60);
+ return {mus:m(isMus),bike:m(x=>x.sid==='V'),core:m(x=>x.sid==='G'),n:H.length};}
+function renderVol(){const v=weekMins(0),T=volTarget(),tot=v.mus+v.bike+v.core,el=$('#vol'),pc=x=>Math.min(100,x/Math.max(T,tot)*100);
+ const left=T-tot,dow=(new Date().getDay()+6)%7;
+ const msg=left<=0?'Objectif de la semaine atteint. Au-delà, garde le plaisir et le genou calme.':
+  (bike?'Il te manque '+left+' min : '+(left<=35?'une séance de vélo suffit.':'environ '+Math.ceil(left/35)+' séances de vélo ou de muscu.'):'Il te manque '+left+' min. Le vélo comblera l’écart dès que ton kiné l’aura validé.');
+ el.innerHTML=`<div class="vh"><span><span class="eyebrow">Volume de la semaine</span></span><b class="num">${tot}<small> / ${T} min</small></b></div>
+ <div class="vbar" role="img" aria-label="${tot} minutes sur ${T}"><i style="width:${pc(v.mus)}%;background:var(--effort)"></i><i style="width:${pc(v.bike)}%;background:var(--warn)"></i><i style="width:${pc(v.core)}%;background:#B39DFF"></i>${tot>T?`<span class="tick" style="left:${T/tot*100}%"></span>`:''}</div>
+ <div class="vleg"><span><i style="background:var(--effort)"></i>Muscu ${v.mus}</span><span><i style="background:var(--warn)"></i>Vélo ${v.bike}</span><span><i style="background:#B39DFF"></i>Gainage ${v.core}</span></div>
+ <p>${msg}</p>`;}
+
 /* ---------- Construction des étapes ---------- */
 function build(sid){
+ if(SESS[sid].bike){const b=bikeSteps();b.push({t:'done'});return b;}
  const S=SESS[sid],c=cfgS(sid),st=[],W=S.warm||WARM,K=S.cool||COOL;
  W.forEach((w,i)=>st.push({t:'timed',kind:'calm',chip:'Échauffement '+(i+1)+'/'+W.length,name:w.name,sub:w.tip,d:w.d,pose:w.pose}));
  if(S.circuit){
@@ -993,7 +1064,8 @@ function renderHome(){
  $('#rirRule').textContent='RIR '+c.rir;
  $('#weeks').innerHTML=Array.from({length:8},(_,i)=>`<button class="wk" aria-pressed="${i+1===week}" data-w="${i+1}" aria-label="Semaine ${i+1}">${i+1}</button>`).join('');
  const hist=store.get('hist',[]).filter(x=>x.sid==='A'||x.sid==='B');const todo=hist.length?(hist[hist.length-1].sid==='A'?'B':'A'):'A';
- $('#cards').innerHTML=['A','B','X','G','J'].map(id=>{
+ $('#cards').innerHTML=['A','B','V','X','G','J'].map(id=>{
+  if(id==='V'){const lk=!bike;return `<button class="scard v${lk?' lock':''}" data-s="V"><span class="letter">${lk?'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 12 17h-2M14 6h2.5"/></svg>'}</span><span style="min-width:0"><span class="eyebrow">Vélo · home trainer</span><h3>${lk?'À valider':'Cardio zone 2'}</h3><p>${lk?'À activer quand ton kiné a validé le vélo':'Le levier principal pour perdre du gras'}</p>${lk?'':`<span class="meta"><span><b class="num">${estimate('V')} min</b></span><span>${Z2[0]}–${Z2[1]} bpm</span><span>MyWhoosh</span></span>`}</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}
   if(id==='G'){const L=GLV[gRec()-1];return `<button class="scard g" data-s="G"><span class="letter">GA</span><span style="min-width:0"><span class="eyebrow">Gainage animé</span><h3>Gainage</h3><p>Positions en vidéo, décompte et voix</p><span class="meta"><span><b class="num">${Math.round(gDur(L)/60)} min</b></span><span>niveau ${L.n} conseillé</span><span>${L.ex.length} exercices</span></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}
   const S=SESS[id];const n=S.circuit?S.circuit.length:plan(id).length;
   if(id==='J'&&!legs)return `<button class="scard lock" data-s="J"><span class="letter"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span style="min-width:0"><span class="eyebrow">Bloc jambes</span><h3>Verrouillé</h3><p>À activer quand ton kiné a validé les exercices</p></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
@@ -1011,12 +1083,12 @@ function renderHome(){
  const Wt=store.get('weights',[]),lastW=Wt.length?new Date(Wt[Wt.length-1].d+'T12:00:00').getTime():0;
  $('#bkHint').hidden=!needBk;$('#wHint').hidden=needBk||!(Wt.length?Date.now()-lastW>7*864e5:nData>=1);
  {const Z=store.get('waist',[]),lz=Z.length?new Date(Z[Z.length-1].d+'T12:00:00').getTime():0;$('#mHint').hidden=needBk||!$('#wHint').hidden||!(Z.length?Date.now()-lz>30*864e5:Wt.length>=1);}
- renderToday();renderBilan();renderAlerts();
+ renderToday();renderVol();renderBilan();renderAlerts();
  const run=getRun();
  if(run){$('#resumeBar').hidden=false;$('#rsTitle').textContent='Reprendre '+SESS[run.sid].eye;$('#rsText').textContent='Séance interrompue · étape '+(run.i+1)+' sur '+build2(run).length;}else $('#resumeBar').hidden=true;
  const h=store.get('hist',[]);
  if(h.length){const l=h[h.length-1];const d=new Date(l.date);const wk=Date.now()-7*864e5;const cnt=h.filter(x=>new Date(x.date).getTime()>wk).length;
-  $('#lastLine').innerHTML=`<i></i>Dernière : ${SESS[l.sid].eye}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'})}, ${durTxt(l.dur)} · ${cnt} séance${cnt>1?'s':''} sur 7 jours`;$('#lastLine').hidden=false;}
+  $('#lastLine').innerHTML=`<i></i>Dernière : ${(SESS[l.sid]||SESS.A).eye}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'})}, ${durTxt(l.dur)} · ${cnt} séance${cnt>1?'s':''} sur 7 jours`;$('#lastLine').hidden=false;}
 }
 function calWeek(){const d=(Date.now()-new Date(2026,10,16).getTime())/864e5;if(d<0)return 0;const w=Math.floor(d/7)+1;return w<=8?w:0;}
 function getRun(){const r=store.get('run',null);return r&&r.sid&&Date.now()-r.t<4*3600e3?r:null;}
@@ -1036,9 +1108,21 @@ let curS='A';
 function openDetail(sid){
  curS=sid;const S=SESS[sid],c=cfgS(sid),adj=adjFor(sid);
  $('#dEye').textContent=S.eye+' · '+(cycle===2?'cycle 2 · ':'')+'semaine '+week;
- const locked=sid==='J'&&!legs;$('#dLock').hidden=!locked;$('#startBtn').hidden=locked;$('#legsOff').hidden=!(sid==='J'&&legs);
+ const locked=(sid==='J'&&!legs)||(sid==='V'&&!bike);$('#dLock').hidden=!locked;$('#startBtn').hidden=locked;$('#doneBtn').hidden=locked;$('#legsOff').hidden=!((sid==='J'&&legs)||(sid==='V'&&bike));
+ $('#legsOff').textContent=sid==='V'?'Re-verrouiller le vélo':'Re-verrouiller le bloc jambes';$('#dBikeTip').hidden=sid!=='V';
+ if(sid==='V'){$('#dLockT').textContent='Vélo à valider';$('#dLockP').textContent='Le pédalage fait plier le genou des milliers de fois. C’est souvent l’un des premiers cardios autorisés en rééducation, mais demande d’abord à ton kiné : quand commencer, combien de temps et quelle résistance.';$('#legsOn').textContent='Mon kiné a validé le vélo';}
+ else{$('#dLockT').textContent='Bloc verrouillé';$('#dLockP').textContent='Ces exercices font travailler le genou. Active ce bloc seulement quand ton kiné a validé ces 4 exercices. S’il t’en a donné d’autres, fais les siens.';$('#legsOn').textContent='Mon kiné a validé ces exercices';}
  $('#dTitle').textContent=S.title;
  $('#dFocus').textContent=S.focus;
+ if(S.bike){const p=bikeCfg(),B=bikeSteps(),z=B.filter(x=>/^Zone 2/.test(x.chip)).length,t=B.filter(x=>/^Tempo/.test(x.chip)).length;
+  $('#dStats').innerHTML=[[estimate(sid)+' min','durée totale'],[Z2[0]+'–'+Z2[1],'bpm en zone 2'],['85–95','tr/min de cadence']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  {const ab=$('#dAdj');ab.hidden=!adj||!bike;ab.className='adjbox'+(adj<0?' down':'');ab.innerHTML=adj<0?'<b>Séance allégée</b>Dernier ressenti très dur ou genou à 4/10 ou plus : un bloc de moins et pas de tempo.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles : un bloc de 5 min en plus.':'';}
+  const row=(cls,a,b,c)=>`<div class="brow ${cls}"><span style="min-width:0"><strong>${a}</strong><small>${b}</small></span><span class="dose num">${c}</span></div>`;
+  $('#dList').innerHTML='<div class="blockhead">Échauffement</div>'+row('','Pédalage très facile, puis un peu plus soutenu','Résistance minimale, cadence 80 à 90','5 min')+
+   '<div class="blockhead">Endurance</div>'+row('z','Zone 2',Z2[0]+' à '+Z2[1]+' bpm · tu peux parler, pas chanter · RPE 4 à 5',z+' × 5 min')+
+   (t?'<div class="blockhead">Tempo</div>'+row('t','Tempo + récupération',Z3[0]+' à '+Z3[1]+' bpm, un cran de résistance · puis 2 min faciles',t+' × 3 min'):'')+
+   '<div class="blockhead">Retour au calme</div>'+row('','Pédalage très facile, étirement, respiration','Le cœur redescend','4 min');
+  show('detail');window.scrollTo(0,0);return;}
  const stats=S.circuit?[[estimate(sid)+' min','durée totale'],[roundsS(sid)+' tours','40 s / 20 s'],['4','exercices']]:[[estimate(sid)+' min','durée estimée'],[seriesTxt(sid).replace(' séries',''),'séries / exercice'],['RIR '+c.rir,'effort cible']];
  {const ab=$('#dAdj');ab.hidden=!adj||(sid==='J'&&!legs);ab.className='adjbox'+(adj<0?' down':'');
   ab.innerHTML=adj<0?'<b>Séance allégée</b>Ton dernier ressenti était très dur, ou ton genou à 4/10 ou plus. '+(S.circuit?'Un tour de moins.':'Une série de moins sur les gros exercices et 15 s de repos en plus.')+' Elle redevient normale dès que la séance se passe bien.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles, genou calme. '+(S.circuit?'Prends la version « plus dur » des tutos.':'+5 s sur le gainage, et prends la version « plus dur » des tutos dès que tu atteins le haut de la fourchette.'):'';}
@@ -1055,8 +1139,20 @@ function openDetail(sid){
 $('#dList').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)openTuto(b.dataset.ex);});
 $('#backBtn').addEventListener('click',()=>show('home'));
 $('#startBtn').addEventListener('click',()=>startSession(curS));
-$('#legsOn').addEventListener('click',()=>{legs=true;store.set('legs',true);store.set('legsDate',new Date().toISOString());openDetail('J');renderHome();});
-$('#legsOff').addEventListener('click',()=>{legs=false;store.set('legs',false);renderHome();show('home');});
+$('#legsOn').addEventListener('click',()=>{if(curS==='V'){bike=true;store.set('bike',true);store.set('bikeDate',new Date().toISOString());openDetail('V');renderHome();return;}legs=true;store.set('legs',true);store.set('legsDate',new Date().toISOString());openDetail('J');renderHome();});
+$('#legsOff').addEventListener('click',()=>{if(curS==='V'){bike=false;store.set('bike',false);}else{legs=false;store.set('legs',false);}renderHome();show('home');});
+$('#dBikeTip').addEventListener('click',openBikeTip);
+function openBikeTip(){lastFocus=document.activeElement;
+ $('#sheetIn').innerHTML=`<div class="grab"></div>
+ <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Home trainer · MyWhoosh · Suunto</span><h2 id="tTitle">Bien rouler</h2></div><button class="icon" id="tClose" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="knee"><b>Genou · </b>selle bien réglée, résistance légère, cadence haute, toujours assis. Douleur au-dessus de 3/10 ou genou qui se dérobe : stop, et tu en parles à ton kiné.</div>
+ <div class="blk"><h4>Réglage de la selle</h4><ol><li><span>Hauteur : talon posé sur la pédale en bas, la jambe est presque tendue. En pédalant avec l’avant du pied, le genou reste légèrement plié en bas.</span></li><li><span>Selle trop basse = genou trop plié et plus de pression sur la rotule. Trop haute = bassin qui bascule.</span></li><li><span>Genoux dans l’axe des pieds, ni vers l’intérieur ni vers l’extérieur.</span></li></ol></div>
+ <div class="blk"><h4>Résistance et cadence</h4><p>Vise <b>85 à 95 tours par minute</b> avec peu de résistance. Les gros braquets à basse cadence, en danseuse ou en côte, chargent fortement le genou : pas pour l’instant.</p></div>
+ <div class="blk"><h4>Les zones</h4><p>Repère calculé pour 47 ans (FC max estimée ${FCMAX} bpm) :</p><div class="duo"><div><b style="color:var(--effort)">Zone 2</b>${Z2[0]} à ${Z2[1]} bpm. Tu peux parler, pas chanter. C’est la zone qui brûle le plus de graisses et que tu peux tenir souvent.</div><div><b style="color:var(--warn)">Zone 3 · tempo</b>${Z3[0]} à ${Z3[1]} bpm. Phrases courtes. Quelques blocs à partir de la semaine 5.</div></div><p>Si ta Suunto a déjà tes propres zones, garde les siennes.</p></div>
+ <div class="blk"><h4>MyWhoosh</h4><ol><li><span>Connecte le home trainer, choisis une <b>sortie libre sur un parcours plat</b>. Le mode ERG (puissance fixe) marche aussi : choisis une puissance qui te garde en zone 2.</span></li><li><span>Mets MyWhoosh sur le Mac ou la TV, et l’appli Sport sur l’iPhone : elle te donne les blocs et la voix.</span></li><li><span>Lance <b>Vélo d’intérieur</b> sur ta Suunto pour la fréquence cardiaque et les calories, puis note-les à la fin avec « Ajouter les données de ma montre ».</span></li></ol></div>
+ <div class="blk"><h4>Le samedi</h4><p>Si tout va bien, ajoute 10 à 15 min en zone 2 en fin de séance : c’est ta sortie longue de la semaine.</p></div>`;
+ $('#scrim').hidden=false;$('#sheet').hidden=false;document.documentElement.style.overflow='hidden';$('#sheet').scrollTop=0;
+ $('#tClose').addEventListener('click',closeTuto);$('#tClose').focus();}
 
 /* ---------- Tuto ---------- */
 let lastFocus=null;
@@ -1082,7 +1178,7 @@ function openLog(sid,idx){
  lastFocus=document.activeElement;
  const h=store.get('hist',[]),ed=idx!=null&&h[idx]?h[idx]:null,sel=ed?ed.sid:sid;
  const d=ed?new Date(ed.date):new Date();
- const opts=['A','B','X','G','J'].filter(k=>k!=='J'||legs||sel==='J').map(k=>`<option value="${k}"${k===sel?' selected':''}>${SESS[k].eye} · ${SESS[k].title}</option>`).join('');
+ const opts=['A','B','V','X','G','J'].filter(k=>(k!=='J'||legs||sel==='J')&&(k!=='V'||bike||sel==='V')).map(k=>`<option value="${k}"${k===sel?' selected':''}>${SESS[k].eye} · ${SESS[k].title}</option>`).join('');
  $('#sheetIn').innerHTML=`<div class="grab"></div>
  <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">${ed?'Modifier la séance':'Noter une séance faite'}</span><h2 id="tTitle">Données de ta séance</h2></div><button class="icon" id="tClose" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <form class="form" id="fLog" novalidate>
@@ -1100,7 +1196,7 @@ function openLog(sid,idx){
    <label for="fRpe">Effort ressenti (RPE)<select id="fRpe"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${ed&&ed.rpe===v?' selected':''}>${v} · ${RPEL[v]}</option>`).join('')}</select></label>
    <label for="fKnee">Genou (0 à 10)<select id="fKnee"><option value="">—</option>${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${ed&&ed.knee===v?' selected':''}>${v}${v===0?' · aucune douleur':''}</option>`).join('')}</select></label>
   </div>
-  <p class="hint" style="margin:0">Recopie les chiffres affichés par ta Suunto à la fin de l’activité. Calories et fréquence cardiaque sont facultatives.</p>
+  <p class="hint" style="margin:0">Pour le vélo, une sortie MyWhoosh compte aussi, même sans l’appli Sport. Recopie les chiffres affichés par ta Suunto à la fin de l’activité. Calories et fréquence cardiaque sont facultatives.</p>
   <p class="err" id="fErr" role="alert"></p>
   <button class="cta" type="submit">Enregistrer</button>
   ${ed?'<button class="ghost wide danger" type="button" id="fDel">Supprimer cette séance</button>':''}
@@ -1218,6 +1314,8 @@ function renderWeight(){
  const last=W[W.length-1],first=W[0],dd=d=>dshort(d+'T12:00:00');let t='Dernière pesée : '+fmtN(last.kg,1)+' kg, le '+dd(last.d);
  if(W.length>1){const df=last.kg-first.kg;t+=' · '+(df<=0?'−':'+')+fmtN(Math.abs(df),1)+' kg depuis le '+dd(first.d);}
  if(goal!=null)t+=last.kg>goal?' · encore '+fmtN(last.kg-goal,1)+' kg avant l’objectif':' · objectif atteint';
+ if(goal!=null&&last.kg>goal){const rest=last.kg-goal,dt=w=>{const d=new Date(last.d+'T12:00:00');d.setDate(d.getDate()+Math.round(rest/w*7));return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});};t+='. À un rythme sain de 0,5 à 0,75 kg par semaine : entre le '+dt(.75)+' et le '+dt(.5)+'.';}
+ if(W.length>=3){const a=W.slice(-3),wk=(new Date(a[2].d)-new Date(a[0].d))/6048e5;if(wk>=1.5){const r=(a[0].kg-a[2].kg)/wk;t+=' Rythme récent : '+(r>=0?'−':'+')+fmtN(Math.abs(r),1)+' kg/semaine'+(r>1.1?', un peu rapide : mange un peu plus pour garder ton muscle.':r<.2?', le plateau est normal : regarde aussi ton tour de taille.':'.');}}
  $('#wMsg').textContent=t;
  $('#wChart').innerHTML=chartLine(W.slice(-20).map(w=>({lab:dd(w.d),v:w.kg})),{col:'var(--ok)',dec:1,unit:'kg',goal,aria:'Évolution du poids'});
 }
@@ -1783,6 +1881,7 @@ const sideOf=rt=>rt.phase==='switch'||rt.part===2?'droit':'gauche';
 function announce(s){
  if(s.t==='hold'&&s.side)say(s.name+'. '+s.chip.replace('/',' sur ')+'. Côté gauche, puis côté droit.',450);
  else if(s.t==='set'||s.t==='hold')say(s.name+'. '+s.chip.replace('/',' sur ')+'.',450);
+ else if(s.bike&&s.say)say(s.say,450);
  else if(s.t==='timed'&&s.kind==='effort')say(s.name+'.',450);
  else if(s.t==='timed'&&s.kind==='calm'&&/1\//.test(s.chip))say(s.chip.split(' ')[0]+'. '+s.name+'.',450);
 }
@@ -1904,7 +2003,7 @@ function finish(){
  Object.keys(P.log).forEach(id=>{const v=P.log[id].filter(x=>x!=null);if(v.length)store.set('last:'+id,{date:now,v});});store.set('run',null);say('Séance terminée. Bravo.',600);
  $('#player').dataset.mode='effort';$('#pBar').style.width='100%';
  $('#pMain').hidden=true;$('#pFoot').hidden=true;$('#pOver').hidden=true;$('#pDone').hidden=false;
- $('#dnTitle').textContent=SESS[P.sid].eye+' terminée';
+ $('#dnTitle').textContent=P.sid==='V'?'Vélo terminé':SESS[P.sid].eye+' terminée';
  {const ab=P.sid==='A'||P.sid==='B',gl=gRec(),L=GLV[gl-1];$('#dnCore').hidden=!ab;if(ab)$('#dnCore').textContent='Enchaîner le gainage · niveau '+gl+' · '+Math.round(gDur(L,{noWarm:true})/60)+' min';$('#dnBack').className=ab?'ghost wide':'cta';$('#dnBack').style.maxWidth='320px';}
  $('#dnText').textContent='En '+durTxt(dur)+'. Bois un verre d’eau. Prochaine séance après un jour de repos si possible.';
  endBeep();unlockScreen();
@@ -1975,9 +2074,9 @@ function nextAB(){const h=store.get('hist',[]).filter(x=>x.sid==='A'||x.sid==='B
 const ICO={play:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',ok:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>',x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
 function renderToday(){
  const now=new Date(),ds=dayStr(now),dow=(now.getDay()+6)%7,H=store.get('hist',[]),M=store.get('medit',[]);
- const same=x=>dayStr(new Date(x.date))===ds,sT=H.filter(x=>same(x)&&x.sid!=='G'),gT=H.filter(x=>same(x)&&x.sid==='G'),mT=M.filter(same);
+ const same=x=>dayStr(new Date(x.date))===ds,sT=H.filter(x=>same(x)&&isMus(x)),gT=H.filter(x=>same(x)&&x.sid==='G'),mT=M.filter(same);
  const SD=sportDays(),ks=Object.keys(SD).sort(),inCal=cycle===1&&ds>=ks[0]&&ds<=ks[ks.length-1];
- const sportDay=inCal?!!SD[ds]:(dow===0||dow===2||dow===4),medDay=dow===1||dow===3;
+ const sportDay=inCal?!!SD[ds]:(dow===0||dow===2||dow===4),medDay=dow===1||dow===3,bikeDay=!sportDay&&(dow===1||dow===3||dow===5),vT=H.filter(x=>same(x)&&x.sid==='V');
  const card=(cls,tag,eye,h3,p,ico,attr)=>`<${tag} class="today ${cls}"${attr||''}><span style="min-width:0"><span class="eyebrow">${eye}</span><h3>${h3}</h3><p>${p}</p></span><span class="go">${ico}</span></${tag}>`;
  let h='';
  if(sT.length){const l=sT[sT.length-1],S=SESS[l.sid]||SESS.A,i=H.lastIndexOf(l);
@@ -1986,6 +2085,10 @@ function renderToday(){
  }else if(sportDay){const id=nextAB(),S=SESS[id],a=adjFor(id);
   h=card('','button','Aujourd’hui · 18h30',S.eye+' · '+S.title,estimate(id)+' min · semaine '+week+(a<0?' · version allégée':a>0?' · un cran au-dessus':'')+(gT.length?' · gainage déjà fait':''),ICO.play,` data-today="${id}"`)+
    `<div class="todayx"><button data-today="X">Pas le temps ? Express · ${estimate('X')} min</button></div>`;
+ }else if(bikeDay){
+  if(vT.length){const l=vT[vT.length-1],i=H.lastIndexOf(l);h=card('ok','div','Aujourd’hui · fait','Vélo',durTxt(l.dur)+(l.hr?' · '+l.hr+' bpm':'')+(l.kcal?' · '+l.kcal+' kcal':'')+'. '+(medDay&&!mT.length?'Méditation ce soir à 21 h.':'Bravo.'),ICO.ok);if(!l.rpe)h+=`<div class="todayx"><button data-today="L" data-i="${i}">Noter mon ressenti (RPE, genou)</button></div>`;}
+  else if(bike)h=card('','button',dow===5?'Aujourd’hui · sortie longue':'Aujourd’hui · 18h30','Vélo · zone 2',estimate('V')+' min sur le home trainer · '+Z2[0]+' à '+Z2[1]+' bpm'+(dow===5?' · +10 à 15 min si tout va bien':'')+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
+  else h=card('rest','button','Aujourd’hui · cardio','Vélo à valider','Demande à ton kiné si tu peux pédaler. En attendant : gainage ou Express.'+(medDay?' Méditation à 21 h.':''),ICO.play,' data-today="V"');
  }else if(medDay){
   h=mT.length?card('ok','div','Aujourd’hui · fait','Méditation',Math.round(mT[mT.length-1].dur/60)+' min. Bonne soirée.',ICO.ok):card('med','button','Aujourd’hui · 21h','Méditation','Pas de sport aujourd’hui : ta séance du soir, en 8, 15 ou 25 min.',ICO.play,' data-today="M"');
  }else{const L=GLV[gRec()-1];
@@ -2001,9 +2104,11 @@ function renderBilan(){
  if(store.get('bilanSeen','')===key){el.hidden=true;return;}
  const inR=x=>{const t=new Date(x.date);return t>=a0&&t<w0;},H=store.get('hist',[]).filter(inR),M=store.get('medit',[]).filter(inR);
  if(!H.length&&!M.length){el.hidden=true;return;}
- const sp=H.filter(x=>x.sid!=='G'),G=H.filter(x=>x.sid==='G'),mins=Math.round((H.reduce((a,x)=>a+(x.dur||0),0)+M.reduce((a,x)=>a+(x.dur||0),0))/60);
+ const sp=H.filter(isMus),G=H.filter(x=>x.sid==='G'),VV=H.filter(x=>x.sid==='V'),mins=Math.round(H.reduce((a,x)=>a+(x.dur||0),0)/60);
  const wk=Math.max(0,...sp.map(x=>x.week||0)),target=(sp.length&&sp.every(x=>(x.cycle||1)===1&&(x.week||1)<=2))?2:3;
- const items=[];
+ const items=[],vt=sp.length&&sp.every(x=>(x.cycle||1)===1&&(x.week||1)<=2)?100:volTarget();
+ items.push('Volume : '+mins+' / '+vt+' min'+(mins>=vt?' · objectif atteint':''));
+ if(VV.length)items.push(VV.length+' séance'+(VV.length>1?'s':'')+' de vélo · '+Math.round(VV.reduce((a,x)=>a+(x.dur||0),0)/60)+' min');
  if(G.length)items.push(G.length+' gainage'+(G.length>1?'s':'')+' (niveau '+Math.max(...G.map(x=>x.lvl||1))+')');
  const R=H.filter(x=>x.rpe);if(R.length)items.push('Effort moyen : RPE '+fmtN(R.reduce((a,x)=>a+x.rpe,0)/R.length,1));
  const K=H.filter(x=>x.knee!=null);if(K.length){const mx=Math.max(...K.map(x=>x.knee));items.push('Genou : '+(mx===0?'aucune douleur':'jusqu’à '+mx+'/10')+(mx>=4?' · à signaler au kiné':''));}
@@ -2012,7 +2117,7 @@ function renderBilan(){
  if(inW.length){const ref=bef.length?bef[bef.length-1]:inW.length>1?inW[0]:null,last=inW[inW.length-1];if(ref&&ref!==last){const d=last.kg-ref.kg;items.push('Poids : '+(d<=0?'−':'+')+fmtN(Math.abs(d),1)+' kg ('+fmtN(last.kg,1)+' kg)');}else items.push('Poids : '+fmtN(last.kg,1)+' kg');}
  const msg=sp.length>=target?'Objectif tenu : '+sp.length+' séances. Continue comme ça.':sp.length?sp.length+' séance'+(sp.length>1?'s':'')+' sur '+target+' prévues. Une séance faite vaut mieux que zéro : vise '+target+' cette semaine.':'Pas de muscu la semaine dernière. Reprends simplement par la prochaine séance, même en Express.';
  el.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span style="min-width:0;display:flex;flex-direction:column;gap:4px"><span class="eyebrow">Bilan · semaine du ${dshort(a0)}</span><h3>${sp.length>=target?'Semaine réussie':'Ta semaine'}</h3></span><button class="icon" id="bilanOk" aria-label="Fermer le bilan">${ICO.x}</button></div>
- <div class="pstats">${[[sp.length+'/'+target,'séances'],[mins,'minutes'],[M.length,'méditations']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+ <div class="pstats">${[[sp.length+'/'+target,'muscu'],[mins,'minutes actives'],[M.length,'méditations']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
  ${items.length?`<ul class="blist">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`:''}<p>${msg}</p>`;
  el.hidden=false;}
 document.addEventListener('click',e=>{if(e.target.closest('#bilanOk')){store.set('bilanSeen',$('#bilan').dataset.k);$('#bilan').hidden=true;}});
@@ -2087,10 +2192,10 @@ function openKine(){renderKine();show('kine');window.scrollTo(0,0);}
 function kData(){const from=kPer?Date.now()-kPer*864e5:0;return {H:store.get('hist',[]).filter(x=>new Date(x.date).getTime()>=from),M:store.get('medit',[]).filter(x=>new Date(x.date).getTime()>=from)};}
 const exNames=sid=>plan(sid).map(x=>EX[x.id].name);
 function renderKine(){
- const {H}=kData(),sp=H.filter(x=>x.sid!=='G'),G=H.filter(x=>x.sid==='G'),R=H.filter(x=>x.rpe),K=H.filter(x=>x.knee!=null);
+ const {H}=kData(),sp=H.filter(isMus),G=H.filter(x=>x.sid==='G'),R=H.filter(x=>x.rpe),K=H.filter(x=>x.knee!=null);
  document.querySelectorAll('#kPer button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===kPer)));
  $('#kSub').textContent=(kPer?'Les '+kPer/7+' dernières semaines':'Depuis le début')+' · édité le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
- $('#kStats').innerHTML=[[sp.length,'séances muscu'],[G.length,'gainages'],[Math.round(H.reduce((a,x)=>a+(x.dur||0),0)/60),'minutes']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
+ $('#kStats').innerHTML=[[sp.length,'séances muscu'],[H.filter(x=>x.sid==='V').length+G.length,'vélo + gainage'],[Math.round(H.reduce((a,x)=>a+(x.dur||0),0)/60),'minutes']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
  let kk='<h3>Douleur au genou</h3>';
  if(K.length){const v=K.map(x=>x.knee),avg=v.reduce((a,b)=>a+b,0)/v.length,mx=Math.max(...v),hi=v.filter(x=>x>=4).length;
   kk+=`<p>Notée de 0 à 10 après chaque séance. Moyenne <b>${fmtN(avg,1)}/10</b>, maximum <b>${mx}/10</b>${hi?`, <b>${hi} séance${hi>1?'s':''} à 4/10 ou plus</b>`:', jamais 4/10 ou plus'}. Dernière : ${K[K.length-1].knee}/10 le ${dshort(K[K.length-1].date)}.</p>`+(K.length>1?chartLine(K.slice(-20).map(x=>({lab:dshort(x.date),v:x.knee})),{col:'var(--stop)',aria:'Douleur au genou après chaque séance, de 0 à 10'}):'');}
@@ -2104,16 +2209,17 @@ function renderKine(){
  <p>Cycle ${cycle}, semaine ${week} sur 8. Renforcement du haut du corps à la maison (kettlebell 12 kg, TRX, mini-bandes), assis, debout pieds parallèles ou en appui sur une table. Séances de 20 à 45 min.</p>
  <p><b>Précautions genou :</b> aucun appui à genoux, pas de sauts, fentes, squats ni pivots. Les positions au sol se font sur le lit, en s’installant assis. Arrêt prévu si douleur au-dessus de 3/10 ou genou qui se dérobe.</p>
  <p><b>Séance A :</b> ${exNames('A').join(', ')}.</p><p><b>Séance B :</b> ${exNames('B').join(', ')}.</p>
+ <p><b>Vélo d’appartement</b> (home trainer, zone 2, cadence 85 à 95, résistance légère) : ${bike?'activé'+(store.get('bikeDate',null)?' le '+new Date(store.get('bikeDate')).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):''):'pas encore commencé, en attente de ton accord'}.</p>
  <p><b>Bloc jambes</b> (${SESS.J.list.map(x=>EX[x.id].name).join(', ')}) : ${legs?'activé'+(ld?' le '+new Date(ld).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):''):'verrouillé, en attente de ton accord'}.</p>
  ${T.length?`<p><b>Tests :</b> ${T.map(t=>dshort(t.date)+' : '+t.push+' pompes inclinées, gainage '+fmt(t.plank)).join(' · ')}.</p>`:''}
  ${W.length>1?`<p><b>Poids :</b> ${fmtN(W[0].kg,1)} kg le ${ddk(W[0].d)} → ${fmtN(W[W.length-1].kg,1)} kg le ${ddk(W[W.length-1].d)}.</p>`:''}`;
  $('#kMsg').textContent='';}
 function kText(){const {H}=kData(),K=H.filter(x=>x.knee!=null),L=['Rapport Sport · genou — '+$('#kSub').textContent,''];
- L.push('Séances : '+H.filter(x=>x.sid!=='G').length+' muscu, '+H.filter(x=>x.sid==='G').length+' gainage, '+Math.round(H.reduce((a,x)=>a+(x.dur||0),0)/60)+' min.');
+ L.push('Séances : '+H.filter(isMus).length+' muscu, '+H.filter(x=>x.sid==='V').length+' vélo, '+H.filter(x=>x.sid==='G').length+' gainage, '+Math.round(H.reduce((a,x)=>a+(x.dur||0),0)/60)+' min.');
  if(K.length)L.push('Genou (0-10) : moyenne '+fmtN(K.reduce((a,x)=>a+x.knee,0)/K.length,1)+', max '+Math.max(...K.map(x=>x.knee))+'.');
  L.push('','Date · séance · durée · RPE · genou');
  H.slice().reverse().slice(0,20).forEach(x=>L.push(dshort(x.date)+' · '+(x.sid==='G'?'Gainage niv. '+(x.lvl||'?'):SESS[x.sid].eye)+' · '+Math.round((x.dur||0)/60)+' min · '+(x.rpe||'—')+' · '+(x.knee!=null?x.knee+'/10':'—')));
- L.push('','Programme : cycle '+cycle+', semaine '+week+'/8, haut du corps sans appui sur le genou.','A : '+exNames('A').join(', '),'B : '+exNames('B').join(', '),'Bloc jambes : '+(legs?'activé':'verrouillé, en attente de ton accord'));
+ L.push('','Programme : cycle '+cycle+', semaine '+week+'/8, haut du corps sans appui sur le genou.','A : '+exNames('A').join(', '),'B : '+exNames('B').join(', '),'Vélo d’appartement : '+(bike?'activé':'en attente de ton accord'),'Bloc jambes : '+(legs?'activé':'verrouillé, en attente de ton accord'));
  return L.join('\n');}
 $('#kOpen').addEventListener('click',openKine);
 $('#kBack').addEventListener('click',()=>{show('prog');window.scrollTo(0,0);});
