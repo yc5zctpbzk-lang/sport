@@ -655,7 +655,7 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 
   <details class="g"><summary><h3>Planning chargé</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
     <ul>
-      <li><b>La semaine type</b> : muscu lundi, mercredi, vendredi (lundi et jeudi en S1–2) · vélo mardi, jeudi, samedi · méditation mardi et jeudi soir · dimanche repos ou gainage.</li>
+      <li><b>La semaine type</b> : muscu lundi, mercredi, vendredi (lundi et jeudi en S1–2) · vélo <b>le matin</b> mardi, jeudi, samedi · méditation mardi et jeudi soir · dimanche repos ou gainage.</li>
       <li><b>2 séances de muscu par semaine suffisent</b> pour progresser au début. La 3<sup>e</sup> est un bonus.</li>
       <li>Les séances s’allongent avec les semaines : environ 20 min en S1–2, 25 à 35 min en S3–5, 40 à 45 min en S6–8.</li>
       <li>Pas le temps ? Fais l’<b>Express</b> (moins de 20 min) plutôt que rien.</li>
@@ -691,7 +691,8 @@ details.g[open] summary .plus{transform:rotate(45deg)}
       <li><b>Selle</b> : talon sur la pédale en bas, jambe presque tendue. Une selle trop basse fait trop plier le genou.</li>
       <li><b>Résistance légère, cadence 85 à 95 tr/min</b>, toujours assis. Pas de danseuse ni de grosse côte pour l’instant.</li>
       <li><b>Zone 2 : 105 à 122</b> bpm environ (calcul pour 47 ans). Tu dois pouvoir parler.</li>
-      <li><b>Progression</b> : 25 min en S1–2, 30 min en S3–4, puis 35 à 45 min avec quelques blocs tempo. 2 séances en S1–2, puis 3 (mardi, jeudi, samedi).</li>
+      <li><b>Progression</b> : 25 min en S1–2, 30 min en S3–4, puis 35 à 45 min avec quelques blocs tempo. 2 séances en S1–2, puis 3, <b>le matin</b> (mardi, jeudi, samedi).</li>
+      <li><b>Le matin</b> : un grand verre d’eau au réveil. À jeun, c’est possible en zone 2 si tu te sens bien ; sinon, un petit encas (banane, yaourt) 20 min avant. Garde les blocs tempo pour les jours où tu as déjeuné.</li>
       <li><b>MyWhoosh</b> : sortie libre sur parcours plat, ou mode ERG. L’appli Sport donne les blocs et la voix, ta Suunto la fréquence cardiaque et les calories.</li>
       <li>Douleur au-dessus de 3/10 pendant ou le lendemain : séance suivante plus courte et moins résistante, et tu en parles au kiné.</li>
     </ul>
@@ -962,14 +963,15 @@ const AGE=47,FCMAX=Math.round(208-.7*AGE),Z2=[Math.round(FCMAX*.6),Math.round(FC
 function bikeCfg(){if(cycle===2)return week===1?{z:4,t:0}:{z:4,t:4};return week<=2?{z:3,t:0}:week<=4?{z:4,t:0}:week===5?{z:3,t:2}:week===6?{z:3,t:3}:{z:4,t:3};}
 function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t;if(a<0){t=0;z=Math.max(2,z-1);}else if(a>0)z+=1;
  const st=[],cues=['cadence 85 à 95, buste relâché','respire par le ventre, épaules basses','genoux dans l’axe des pieds','pédale rond, sans à-coups','reste assis, mains légères sur le guidon','tu dois pouvoir parler, pas chanter'];
- st.push({t:'timed',kind:'calm',chip:'Échauffement 1/2',name:'Pédalage très facile',sub:'Résistance minimale, cadence 80 à 85 tr/min. Le genou s’échauffe en douceur.',d:180,bike:1,say:'Résistance minimale, cadence 80 à 85.'});
+ st.push({t:'timed',kind:'calm',chip:'Échauffement 1/2',name:'Pédalage très facile',sub:'Résistance minimale, cadence 80 à 85 tr/min. Le matin, le genou est plus raide : prends ton temps.',d:240,bike:1,say:'Résistance minimale, cadence 80 à 85.'});
  st.push({t:'timed',kind:'calm',chip:'Échauffement 2/2',name:'Monte doucement',sub:'Cadence 85 à 90, respiration plus ample. Tu parles encore facilement.',d:120,bike:1,say:'Monte doucement, cadence 85 à 90.'});
  for(let i=0;i<z;i++)st.push({t:'timed',kind:'effort',chip:'Zone 2 · bloc '+(i+1)+'/'+z,name:'Endurance',sub:'Zone 2 · '+Z2[0]+' à '+Z2[1]+' bpm · '+cues[i%cues.length],d:300,bike:1,say:'Bloc '+(i+1)+' sur '+z+'. Zone 2. '+cues[i%cues.length].charAt(0).toUpperCase()+cues[i%cues.length].slice(1)+'.'});
  for(let i=0;i<t;i++){st.push({t:'timed',kind:'effort',chip:'Tempo '+(i+1)+'/'+t,name:'Tempo',sub:'Zone 3 · '+Z3[0]+' à '+Z3[1]+' bpm · un cran de résistance en plus, cadence 85 à 90. Phrases courtes seulement.',d:180,bike:1,say:'Tempo '+(i+1)+'. Un cran de résistance, cadence 85 à 90.'});
   st.push({t:'timed',kind:'rest',chip:'Récupération',name:'Pédalage facile',sub:'Baisse la résistance, laisse redescendre le cœur.',d:120,bike:1,say:'Récupère, résistance basse.'});}
- st.push({t:'timed',kind:'calm',chip:'Retour au calme 1/3',name:'Pédalage très facile',sub:'Résistance minimale. Le cœur redescend sous '+Z2[0]+' bpm.',d:180,bike:1,say:'Retour au calme. Résistance minimale.'});
- st.push({t:'timed',kind:'calm',chip:'Retour au calme 2/3',name:'Étirement quadriceps debout',sub:'Seulement si ton kiné l’autorise : sinon, étire les mollets contre le mur. 20 s par jambe.',d:40});
- st.push({t:'timed',kind:'calm',chip:'Retour au calme 3/3',name:'Respiration lente',sub:'Inspire 4 s, expire 6 s.',d:30});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 1/4',name:'Pédalage très facile',sub:'Résistance minimale. Le cœur redescend sous '+Z2[0]+' bpm.',d:180,bike:1,say:'Retour au calme. Résistance minimale.'});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 2/4',name:'Étirement des mollets',sub:'Mains au mur, une jambe tendue derrière, talon au sol. 20 s par jambe.',d:40});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 3/4',name:'Étirement des ischios',sub:'Assis au bord de la chaise, une jambe tendue talon au sol : penche le buste dos droit. 20 s par jambe, sans forcer.',d:40});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 4/4',name:'Respiration lente',sub:'Inspire 4 s, expire 6 s.',d:30});
  return st;}
 const WARM=[
  {name:'Marche sur place',tip:'Balance les bras, respire tranquillement.',d:45,pose:'march'},
@@ -1006,7 +1008,7 @@ function adjFor(sid){if(sid==='G'||!SESS[sid])return 0;const all=store.get('hist
  const K=all.filter(x=>x.knee!=null);if(K.length&&K[K.length-1].knee>=4)return -1;
  const H=all.filter(x=>x.sid===sid&&x.rpe);if(!H.length)return 0;const l=H[H.length-1],p=H[H.length-2];
  if(l.rpe>=9)return -1;
- if(p&&l.rpe<=5&&p.rpe<=5&&(l.knee||0)<=1&&(p.knee||0)<=1)return 1;return 0;}
+ const e=sid==='V'?3:5;if(p&&l.rpe<=e&&p.rpe<=e&&(l.knee||0)<=1&&(p.knee||0)<=1)return 1;return 0;}
 const cfgS=sid=>{const c=Object.assign({},cfg(week));if(adjFor(sid)>0)c.hold+=5;return c;};
 const roundsS=sid=>Math.max(2,rounds()-(adjFor(sid)<0?1:0));
 function plan(sid){const c=cfg(week),b=bigOn()&&sid!=='J',a=adjFor(sid);return SESS[sid].list.filter(x=>effW()>=(x.from||1)).map(x=>{let sets=c.sets+(b&&BIG[x.id]?1:0),rest=EX[x.id].rest+(b&&BIG[x.id]?15:0);if(a<0){if(BIG[x.id]||sid==='J')sets=Math.max(2,sets-1);rest+=15;}return {id:x.id,from:cycle===2?1:(x.from||1),sets,rest};});}
@@ -1130,10 +1132,10 @@ function openDetail(sid){
   $('#dStats').innerHTML=[[estimate(sid)+' min','durée totale'],[Z2[0]+'–'+Z2[1],'bpm en zone 2'],['85–95','tr/min de cadence']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
   {const ab=$('#dAdj');ab.hidden=!adj||!bike;ab.className='adjbox'+(adj<0?' down':'');ab.innerHTML=adj<0?'<b>Séance allégée</b>Dernier ressenti très dur ou genou à 4/10 ou plus : un bloc de moins et pas de tempo.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles : un bloc de 5 min en plus.':'';}
   const row=(cls,a,b,c)=>`<div class="brow ${cls}"><span style="min-width:0"><strong>${a}</strong><small>${b}</small></span><span class="dose num">${c}</span></div>`;
-  $('#dList').innerHTML='<div class="blockhead">Échauffement</div>'+row('','Pédalage très facile, puis un peu plus soutenu','Résistance minimale, cadence 80 à 90','5 min')+
+  $('#dList').innerHTML='<div class="blockhead">Échauffement</div>'+row('','Pédalage très facile, puis un peu plus soutenu','Le matin, le genou est plus raide : 6 min pour l’éveiller','6 min')+
    '<div class="blockhead">Endurance</div>'+row('z','Zone 2',Z2[0]+' à '+Z2[1]+' bpm · tu peux parler, pas chanter · RPE 4 à 5',z+' × 5 min')+
    (t?'<div class="blockhead">Tempo</div>'+row('t','Tempo + récupération',Z3[0]+' à '+Z3[1]+' bpm, un cran de résistance · puis 2 min faciles',t+' × 3 min'):'')+
-   '<div class="blockhead">Retour au calme</div>'+row('','Pédalage très facile, étirement, respiration','Le cœur redescend','4 min');
+   '<div class="blockhead">Retour au calme</div>'+row('','Pédalage très facile, étirements mollets et ischios, respiration','Le cœur redescend','5 min');
   show('detail');window.scrollTo(0,0);return;}
  const stats=S.circuit?[[estimate(sid)+' min','durée totale'],[roundsS(sid)+' tours','40 s / 20 s'],['4','exercices']]:[[estimate(sid)+' min','durée estimée'],[seriesTxt(sid).replace(' séries',''),'séries / exercice'],['RIR '+c.rir,'effort cible']];
  {const ab=$('#dAdj');ab.hidden=!adj||(sid==='J'&&!legs);ab.className='adjbox'+(adj<0?' down':'');
@@ -2065,6 +2067,7 @@ function feelMsg(x){
  if(x.knee>=4)return 'Genou à '+x.knee+'/10 : parles-en à ton kiné avant la prochaine séance. En attendant, les prochaines séances seront allégées.';
  if(!x.rpe)return x.knee!=null?'Genou noté. Ajoute ton effort ressenti.':'';
  if(x.sid==='G')return x.rpe>=9?'Trop dur : ce niveau ne compte pas pour avancer. Refais-le la prochaine fois.':'Effort noté : ce niveau compte pour ta progression.';
+ if(x.sid==='V')return x.rpe>=9?'Séance très dure : la prochaine sortie vélo aura un bloc de moins, sans tempo.':adjFor('V')>0?'Deux sorties faciles d’affilée : la prochaine aura un bloc de 5 min en plus.':x.rpe<=3?'Très facile : vérifie ta fréquence cardiaque, tu dois être entre '+Z2[0]+' et '+Z2[1]+' bpm.':'Effort noté. En zone 2, un RPE de 4 à 6 est parfait.';
  if(x.rpe>=9)return 'Séance très dure : la prochaine '+SESS[x.sid].eye+' sera allégée ('+(SESS[x.sid].circuit?'un tour de moins':'une série de moins sur les gros exercices, 15 s de repos en plus')+').';
  if(adjFor(x.sid)>0)return 'Deux séances faciles d’affilée : la prochaine '+SESS[x.sid].eye+' passe un cran au-dessus.';
  if(x.rpe<=5)return 'Plutôt facile. Si la prochaine l’est aussi, la séance montera d’un cran.';
@@ -2099,7 +2102,8 @@ function renderToday(){
    `<div class="todayx"><button data-today="X">Pas le temps ? Express · ${estimate('X')} min</button></div>`;
  }else if(bikeDay){
   if(vT.length){const l=vT[vT.length-1],i=H.lastIndexOf(l);h=card('ok','div','Aujourd’hui · fait','Vélo',durTxt(l.dur)+(l.hr?' · '+l.hr+' bpm':'')+(l.kcal?' · '+l.kcal+' kcal':'')+'. '+(medDay&&!mT.length?'Méditation ce soir à 21 h.':'Bravo.'),ICO.ok);if(!l.rpe)h+=`<div class="todayx"><button data-today="L" data-i="${i}">Noter mon ressenti (RPE, genou)</button></div>`;}
-  else if(bike)h=card('','button',dow===5?'Aujourd’hui · sortie longue':'Aujourd’hui · 18h30','Vélo · zone 2',estimate('V')+' min sur le home trainer · '+Z2[0]+' à '+Z2[1]+' bpm'+(dow===5?' · +10 à 15 min si tout va bien':'')+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
+  else if(bike&&now.getHours()>=12){const nd=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow===5?1:dow===3?5:3];h=card('rest','button','Aujourd’hui · prévu ce matin','Vélo pas fait ?','Pas de rattrapage ce soir : garde ton énergie. Prochaine séance '+nd+' matin. Si tu as quand même envie, touche pour la lancer.',ICO.play,' data-today="V"');}
+  else if(bike)h=card('','button',dow===5?'Ce matin · sortie longue':'Ce matin · avant le travail','Vélo · zone 2',estimate('V')+' min sur le home trainer · '+Z2[0]+' à '+Z2[1]+' bpm'+(dow===5?' · +10 à 15 min si tout va bien':'')+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
   else h=card('rest','button','Aujourd’hui · cardio','Vélo à valider','Demande à ton kiné si tu peux pédaler. En attendant : gainage ou Express.'+(medDay?' Méditation à 21 h.':''),ICO.play,' data-today="V"');
  }else if(medDay){
   h=mT.length?card('ok','div','Aujourd’hui · fait','Méditation',Math.round(mT[mT.length-1].dur/60)+' min. Bonne soirée.',ICO.ok):card('med','button','Aujourd’hui · 21h','Méditation','Pas de sport aujourd’hui : ta séance du soir, en 8, 15 ou 25 min.',ICO.play,' data-today="M"');
