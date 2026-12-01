@@ -533,6 +533,7 @@ details.g[open] summary .plus{transform:rotate(45deg)}
     <p style="margin:0;font-size:14px" id="dLockP">Ces exercices font travailler le genou. Active ce bloc seulement quand ton kiné a validé ces 4 exercices. S’il t’en a donné d’autres, fais les siens.</p>
     <button class="okbtn" id="legsOn">Mon kiné a validé ces exercices</button>
   </div>
+  <div class="card" id="dFtp" hidden><h3>Ta FTP</h3><p id="dFtpP"></p><div class="form"><div class="two"><label for="fFtp">FTP (watts)<input id="fFtp" type="number" inputmode="numeric" min="60" max="500" placeholder="ex. 170"></label><label for="fZ2">ou ta puissance en zone 2<input id="fZ2" type="number" inputmode="numeric" min="40" max="350" placeholder="ex. 110"></label></div><button class="ghost wide" id="fFtpSave" type="button">Enregistrer</button><p class="hint" id="fFtpMsg" style="margin:0"></p></div></div>
   <button class="hintbtn" id="dBikeTip" hidden><span><b>Réglages du vélo et de MyWhoosh</b> : selle, résistance, zones, montre.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="exlist" id="dList"></div>
   <button class="linkbtn" id="legsOff" hidden>Re-verrouiller le bloc jambes</button>
@@ -741,7 +742,7 @@ details.g[open] summary .plus{transform:rotate(45deg)}
       <li><b>Selle</b> : talon sur la pédale en bas, jambe presque tendue. Une selle trop basse fait trop plier le genou.</li>
       <li><b>Résistance légère, cadence 85 à 95 tr/min</b>, toujours assis. Pas de danseuse ni de grosse côte pour l’instant.</li>
       <li><b>Zone 2 : 105 à 122</b> bpm environ (calcul pour 47 ans). Tu dois pouvoir parler.</li>
-      <li><b>Progression</b> : 25 min en S1–2, 30 min en S3–4, puis 35 à 45 min avec quelques blocs tempo. 2 séances en S1–2, puis 3, <b>le matin</b> (mardi, jeudi, samedi).</li>
+      <li><b>Progression</b> : 25 min en S1–2, 30 min en S3–4, puis 35 à 45 min avec quelques blocs tempo, et une sortie longue de 50 min le samedi dès la S5. Jamais plus de 50 min le matin. 2 séances en S1–2, puis 3, <b>le matin</b> (mardi, jeudi, samedi).</li>
       <li><b>Le matin</b> : un grand verre d’eau au réveil. À jeun, c’est possible en zone 2 si tu te sens bien ; sinon, un petit encas (banane, yaourt) 20 min avant. Garde les blocs tempo pour les jours où tu as déjeuné.</li>
       <li><b>MyWhoosh</b> : sortie libre sur parcours plat, ou mode ERG. L’appli Sport donne les blocs et la voix, ta Suunto la fréquence cardiaque et les calories.</li>
       <li>Douleur au-dessus de 3/10 pendant ou le lendemain : séance suivante plus courte et moins résistante, et tu en parles au kiné.</li>
@@ -1012,15 +1013,20 @@ const SESS={
 /* ---------- Vélo (home trainer + MyWhoosh) ---------- */
 const AGE=47,FCMAX=Math.round(208-.7*AGE),Z2=[Math.round(FCMAX*.6),Math.round(FCMAX*.7)],Z3=[Math.round(FCMAX*.7),Math.round(FCMAX*.8)];
 // z = blocs de 5 min en zone 2, t = blocs tempo de 3 min (+ 2 min faciles)
-function bikeCfg(){if(cycle===2)return week===1?{z:4,t:0}:{z:4,t:4};return week<=2?{z:3,t:0}:week<=4?{z:4,t:0}:week===5?{z:3,t:2}:week===6?{z:3,t:3}:{z:4,t:3};}
-function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t;if(a<0){t=0;z=Math.max(2,z-1);}else if(a>0)z+=1;
+let ftp=+store.get('ftp',0)||0;
+const wt=(lo,hi)=>ftp?' · '+Math.round(ftp*lo/5)*5+(hi?' à '+Math.round(ftp*hi/5)*5:'')+' W':'';
+const longDay=()=>new Date().getDay()===6&&(cycle===2||week>=5);
+function mwName(){if(adjFor('V')<0)return 'Sport R - Recuperation 25 min';if(longDay())return 'Sport V6 - Sortie longue 50 min';if(cycle===2)return week===1?'Sport V2 - Endurance 30 min':'Sport V5 - Seance complete 45 min';
+ return week<=2?'Sport V1 - Decouverte 25 min':week<=4?'Sport V2 - Endurance 30 min':week===5?'Sport V3 - Endurance et tempo 35 min':week===6?'Sport V4 - Endurance et tempo 40 min':'Sport V5 - Seance complete 45 min';}
+function bikeCfg(){if(longDay())return {z:8,t:0};if(cycle===2)return week===1?{z:4,t:0}:{z:4,t:3};return week<=2?{z:3,t:0}:week<=4?{z:4,t:0}:week===5?{z:3,t:2}:week===6?{z:3,t:3}:{z:4,t:3};}
+function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t;if(a<0){t=0;z=Math.max(2,z-1);}else if(a>0&&!longDay())z+=1;
  const st=[],cues=['cadence 85 à 95, buste relâché','respire par le ventre, épaules basses','genoux dans l’axe des pieds','pédale rond, sans à-coups','reste assis, mains légères sur le guidon','tu dois pouvoir parler, pas chanter'];
- st.push({t:'timed',kind:'calm',chip:'Échauffement 1/2',name:'Pédalage très facile',sub:'Résistance minimale, cadence 80 à 85 tr/min. Le matin, le genou est plus raide : prends ton temps.',d:240,bike:1,say:'Résistance minimale, cadence 80 à 85.'});
- st.push({t:'timed',kind:'calm',chip:'Échauffement 2/2',name:'Monte doucement',sub:'Cadence 85 à 90, respiration plus ample. Tu parles encore facilement.',d:120,bike:1,say:'Monte doucement, cadence 85 à 90.'});
- for(let i=0;i<z;i++)st.push({t:'timed',kind:'effort',chip:'Zone 2 · bloc '+(i+1)+'/'+z,name:'Endurance',sub:'Zone 2 · '+Z2[0]+' à '+Z2[1]+' bpm · '+cues[i%cues.length],d:300,bike:1,say:'Bloc '+(i+1)+' sur '+z+'. Zone 2. '+cues[i%cues.length].charAt(0).toUpperCase()+cues[i%cues.length].slice(1)+'.'});
- for(let i=0;i<t;i++){st.push({t:'timed',kind:'effort',chip:'Tempo '+(i+1)+'/'+t,name:'Tempo',sub:'Zone 3 · '+Z3[0]+' à '+Z3[1]+' bpm · un cran de résistance en plus, cadence 85 à 90. Phrases courtes seulement.',d:180,bike:1,say:'Tempo '+(i+1)+'. Un cran de résistance, cadence 85 à 90.'});
+ st.push({t:'timed',kind:'calm',chip:'Échauffement 1/2',name:'Pédalage très facile',sub:'Résistance minimale, cadence 80 à 85 tr/min'+wt(.45,.55)+'. Le matin, le genou est plus raide : prends ton temps.',d:240,bike:1,say:'Résistance minimale, cadence 80 à 85.'});
+ st.push({t:'timed',kind:'calm',chip:'Échauffement 2/2',name:'Monte doucement',sub:'Cadence 85 à 90'+wt(.55,.62)+', respiration plus ample. Tu parles encore facilement.',d:120,bike:1,say:'Monte doucement, cadence 85 à 90.'});
+ for(let i=0;i<z;i++)st.push({t:'timed',kind:'effort',chip:'Zone 2 · bloc '+(i+1)+'/'+z,name:'Endurance',sub:'Zone 2 · '+Z2[0]+' à '+Z2[1]+' bpm'+wt(i%2?.66:.63)+' · '+cues[i%cues.length],d:300,bike:1,say:'Bloc '+(i+1)+' sur '+z+'. Zone 2. '+cues[i%cues.length].charAt(0).toUpperCase()+cues[i%cues.length].slice(1)+'.'});
+ for(let i=0;i<t;i++){st.push({t:'timed',kind:'effort',chip:'Tempo '+(i+1)+'/'+t,name:'Tempo',sub:'Zone 3 · '+Z3[0]+' à '+Z3[1]+' bpm'+wt(.8)+' · un cran de résistance en plus, cadence 85 à 90. Phrases courtes seulement.',d:180,bike:1,say:'Tempo '+(i+1)+'. Un cran de résistance, cadence 85 à 90.'});
   st.push({t:'timed',kind:'rest',chip:'Récupération',name:'Pédalage facile',sub:'Baisse la résistance, laisse redescendre le cœur.',d:120,bike:1,say:'Récupère, résistance basse.'});}
- st.push({t:'timed',kind:'calm',chip:'Retour au calme 1/4',name:'Pédalage très facile',sub:'Résistance minimale. Le cœur redescend sous '+Z2[0]+' bpm.',d:180,bike:1,say:'Retour au calme. Résistance minimale.'});
+ st.push({t:'timed',kind:'calm',chip:'Retour au calme 1/4',name:'Pédalage très facile',sub:'Résistance minimale'+wt(.4,.55)+'. Le cœur redescend sous '+Z2[0]+' bpm.',d:longDay()||week>=3||cycle===2?240:180,bike:1,say:'Retour au calme. Résistance minimale.'});
  st.push({t:'timed',kind:'calm',chip:'Retour au calme 2/4',name:'Étirement des mollets',sub:'Mains au mur, une jambe tendue derrière, talon au sol. 20 s par jambe.',d:40});
  st.push({t:'timed',kind:'calm',chip:'Retour au calme 3/4',name:'Étirement des ischios',sub:'Assis au bord de la chaise, une jambe tendue talon au sol : penche le buste dos droit. 20 s par jambe, sans forcer.',d:40});
  st.push({t:'timed',kind:'calm',chip:'Retour au calme 4/4',name:'Respiration lente',sub:'Inspire 4 s, expire 6 s.',d:30});
@@ -1175,7 +1181,7 @@ function openDetail(sid){
  curS=sid;const S=SESS[sid],c=cfgS(sid),adj=adjFor(sid);
  $('#dEye').textContent=S.eye+' · '+(cycle===2?'cycle 2 · ':'')+'semaine '+week;
  const locked=(sid==='J'&&!legs)||(sid==='V'&&!bike);$('#dLock').hidden=!locked;$('#startBtn').hidden=locked;$('#doneBtn').hidden=locked;$('#legsOff').hidden=!((sid==='J'&&legs)||(sid==='V'&&bike));
- $('#legsOff').textContent=sid==='V'?'Re-verrouiller le vélo':'Re-verrouiller le bloc jambes';$('#dBikeTip').hidden=sid!=='V';
+ $('#legsOff').textContent=sid==='V'?'Re-verrouiller le vélo':'Re-verrouiller le bloc jambes';$('#dBikeTip').hidden=sid!=='V';$('#dFtp').hidden=!(sid==='V'&&bike);if(sid==='V')paintFtp();
  if(sid==='V'){$('#dLockT').textContent='Vélo à valider';$('#dLockP').textContent='Le pédalage fait plier le genou des milliers de fois. C’est souvent l’un des premiers cardios autorisés en rééducation, mais demande d’abord à ton kiné : quand commencer, combien de temps et quelle résistance.';$('#legsOn').textContent='Mon kiné a validé le vélo';}
  else{$('#dLockT').textContent='Bloc verrouillé';$('#dLockP').textContent='Ces exercices font travailler le genou. Active ce bloc seulement quand ton kiné a validé ces 4 exercices. S’il t’en a donné d’autres, fais les siens.';$('#legsOn').textContent='Mon kiné a validé ces exercices';}
  $('#dTitle').textContent=S.title;
@@ -1184,9 +1190,9 @@ function openDetail(sid){
   $('#dStats').innerHTML=[[estimate(sid)+' min','durée totale'],[Z2[0]+'–'+Z2[1],'bpm en zone 2'],['85–95','tr/min de cadence']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
   {const ab=$('#dAdj');ab.hidden=!adj||!bike;ab.className='adjbox'+(adj<0?' down':'');ab.innerHTML=adj<0?'<b>Séance allégée</b>Dernier ressenti très dur ou genou à 4/10 ou plus : un bloc de moins et pas de tempo.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles : un bloc de 5 min en plus.':'';}
   const row=(cls,a,b,c)=>`<div class="brow ${cls}"><span style="min-width:0"><strong>${a}</strong><small>${b}</small></span><span class="dose num">${c}</span></div>`;
-  $('#dList').innerHTML='<div class="blockhead">Échauffement</div>'+row('','Pédalage très facile, puis un peu plus soutenu','Le matin, le genou est plus raide : 6 min pour l’éveiller','6 min')+
-   '<div class="blockhead">Endurance</div>'+row('z','Zone 2',Z2[0]+' à '+Z2[1]+' bpm · tu peux parler, pas chanter · RPE 4 à 5',z+' × 5 min')+
-   (t?'<div class="blockhead">Tempo</div>'+row('t','Tempo + récupération',Z3[0]+' à '+Z3[1]+' bpm, un cran de résistance · puis 2 min faciles',t+' × 3 min'):'')+
+  $('#dList').innerHTML=`<div class="blockhead">Dans MyWhoosh</div>`+row('','« '+mwName()+' »','Dossier MyWorkout · la même séance, réglée en % de ta FTP'+(longDay()?' · sortie longue du samedi':''),'ERG')+'<div class="blockhead">Échauffement</div>'+row('','Pédalage très facile, puis un peu plus soutenu','Le matin, le genou est plus raide : 6 min pour l’éveiller','6 min')+
+   '<div class="blockhead">Endurance</div>'+row('z','Zone 2',Z2[0]+' à '+Z2[1]+' bpm'+wt(.63,.66)+' · tu peux parler, pas chanter · RPE 4 à 5',z+' × 5 min')+
+   (t?'<div class="blockhead">Tempo</div>'+row('t','Tempo + récupération',Z3[0]+' à '+Z3[1]+' bpm'+wt(.8)+', un cran de résistance · puis 2 min faciles',t+' × 3 min'):'')+
    '<div class="blockhead">Retour au calme</div>'+row('','Pédalage très facile, étirements mollets et ischios, respiration','Le cœur redescend','5 min');
   show('detail');window.scrollTo(0,0);return;}
  const stats=S.circuit?[[estimate(sid)+' min','durée totale'],[roundsS(sid)+' tours','40 s / 20 s'],['4','exercices']]:[[estimate(sid)+' min','durée estimée'],[seriesTxt(sid).replace(' séries',''),'séries / exercice'],['RIR '+c.rir,'effort cible']];
@@ -1208,6 +1214,13 @@ $('#startBtn').addEventListener('click',()=>startSession(curS));
 $('#legsOn').addEventListener('click',()=>{if(curS==='V'){bike=true;store.set('bike',true);store.set('bikeDate',new Date().toISOString());openDetail('V');renderHome();return;}legs=true;store.set('legs',true);store.set('legsDate',new Date().toISOString());openDetail('J');renderHome();});
 $('#legsOff').addEventListener('click',()=>{if(curS==='V'){bike=false;store.set('bike',false);}else{legs=false;store.set('legs',false);}renderHome();show('home');});
 $('#dBikeTip').addEventListener('click',openBikeTip);
+function paintFtp(){$('#fFtp').value=ftp||'';$('#fZ2').value='';$('#fFtpMsg').textContent='';
+ $('#dFtpP').textContent=ftp?'FTP enregistrée : '+ftp+' W. Zone 2 = '+Math.round(ftp*.63/5)*5+' à '+Math.round(ftp*.66/5)*5+' W, tempo ≈ '+Math.round(ftp*.8/5)*5+' W. Mets la même valeur dans ton profil MyWhoosh.':'Pas de test à fond pour ton genou : fais 2 ou 3 sorties libres entre '+Z2[0]+' et '+Z2[1]+' bpm, note ta puissance moyenne, et entre-la ici. L’appli calcule ta FTP (puissance ÷ 0,65).';}
+$('#fFtpSave').addEventListener('click',()=>{const f=+$('#fFtp').value,z=+$('#fZ2').value;let v=0;
+ if(z){if(z<40||z>350){$('#fFtpMsg').textContent='La puissance en zone 2 doit être entre 40 et 350 W.';return;}v=Math.round(z/.65/5)*5;}
+ else if(f){if(f<60||f>500){$('#fFtpMsg').textContent='La FTP doit être entre 60 et 500 W.';return;}v=Math.round(f);}
+ else{$('#fFtpMsg').textContent='Entre ta FTP, ou ta puissance moyenne en zone 2.';return;}
+ ftp=v;store.set('ftp',v);openDetail('V');$('#fFtpMsg').textContent='Enregistré : FTP '+v+' W.';});
 function openBikeTip(){lastFocus=document.activeElement;
  $('#sheetIn').innerHTML=`<div class="grab"></div>
  <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Home trainer · MyWhoosh · Suunto</span><h2 id="tTitle">Bien rouler</h2></div><button class="icon" id="tClose" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1215,8 +1228,11 @@ function openBikeTip(){lastFocus=document.activeElement;
  <div class="blk"><h4>Réglage de la selle</h4><ol><li><span>Hauteur : talon posé sur la pédale en bas, la jambe est presque tendue. En pédalant avec l’avant du pied, le genou reste légèrement plié en bas.</span></li><li><span>Selle trop basse = genou trop plié et plus de pression sur la rotule. Trop haute = bassin qui bascule.</span></li><li><span>Genoux dans l’axe des pieds, ni vers l’intérieur ni vers l’extérieur.</span></li></ol></div>
  <div class="blk"><h4>Résistance et cadence</h4><p>Vise <b>85 à 95 tours par minute</b> avec peu de résistance. Les gros braquets à basse cadence, en danseuse ou en côte, chargent fortement le genou : pas pour l’instant.</p></div>
  <div class="blk"><h4>Les zones</h4><p>Repère calculé pour 47 ans (FC max estimée ${FCMAX} bpm) :</p><div class="duo"><div><b style="color:var(--effort)">Zone 2</b>${Z2[0]} à ${Z2[1]} bpm. Tu peux parler, pas chanter. C’est la zone qui brûle le plus de graisses et que tu peux tenir souvent.</div><div><b style="color:var(--warn)">Zone 3 · tempo</b>${Z3[0]} à ${Z3[1]} bpm. Phrases courtes. Quelques blocs à partir de la semaine 5.</div></div><p>Si ta Suunto a déjà tes propres zones, garde les siennes.</p></div>
- <div class="blk"><h4>MyWhoosh</h4><ol><li><span>Connecte le home trainer, choisis une <b>sortie libre sur un parcours plat</b>. Le mode ERG (puissance fixe) marche aussi : choisis une puissance qui te garde en zone 2.</span></li><li><span>Mets MyWhoosh sur le Mac ou la TV, et l’appli Sport sur l’iPhone : elle te donne les blocs et la voix.</span></li><li><span>Lance <b>Vélo d’intérieur</b> sur ta Suunto pour la fréquence cardiaque et les calories, puis note-les à la fin avec « Ajouter les données de ma montre ».</span></li></ol></div>
- <div class="blk"><h4>Le samedi</h4><p>Si tout va bien, ajoute 10 à 15 min en zone 2 en fin de séance : c’est ta sortie longue de la semaine.</p></div>`;
+ <div class="blk"><h4>Les séances Sport dans MyWhoosh</h4><ol><li><span>Sur le Mac, télécharge les 7 séances ci-dessous, puis ouvre <b>workout.mywhoosh.com</b> et connecte-toi.</span></li><li><span>Importe chaque fichier .zwo, puis touche <b>Export to MyWhoosh</b>. Les séances arrivent dans le dossier <b>MyWorkout</b>. Si MyWhoosh était ouvert, relance-le.</span></li><li><span>Mets ta FTP dans ton profil MyWhoosh : le mode ERG règle les watts tout seul. L’appli te dit chaque semaine quelle séance lancer.</span></li></ol>
+ <a class="vid" href="mywhoosh/Seances_MyWhoosh_Sport.zip" download>Télécharger les 7 séances (.zip)</a>
+ <div class="duo"><div><b style="color:var(--muted)">V1 → V5</b>25, 30, 35, 40 puis 45 min, au fil des semaines.</div><div><b style="color:var(--muted)">V6 · R</b>Sortie longue de 50 min le samedi dès la semaine 5. Récupération de 25 min les jours sans.</div></div></div>
+ <div class="blk"><h4>MyWhoosh au quotidien</h4><ol><li><span>Lance la séance de la semaine en mode ERG, ou une <b>sortie libre sur un parcours plat</b> si tu préfères.</span></li><li><span>Mets MyWhoosh sur le Mac ou la TV, et l’appli Sport sur l’iPhone : elle te donne les blocs et la voix.</span></li><li><span>Lance <b>Vélo d’intérieur</b> sur ta Suunto pour la fréquence cardiaque et les calories, puis note-les à la fin avec « Ajouter les données de ma montre ».</span></li></ol></div>
+ <div class="blk"><h4>Le samedi</h4><p>À partir de la semaine 5, la séance du samedi devient la sortie longue : 40 min de zone 2 continue, 50 min au total, jamais plus le matin.</p></div>`;
  $('#scrim').hidden=false;$('#sheet').hidden=false;document.documentElement.style.overflow='hidden';$('#sheet').scrollTop=0;
  $('#tClose').addEventListener('click',closeTuto);$('#tClose').focus();}
 
@@ -2156,7 +2172,7 @@ function renderToday(){
  }else if(bikeDay){
   if(vT.length){const l=vT[vT.length-1],i=H.lastIndexOf(l);h=card('ok','div','Aujourd’hui · fait','Vélo',durTxt(l.dur)+(l.hr?' · '+l.hr+' bpm':'')+(l.kcal?' · '+l.kcal+' kcal':'')+'. '+(medDay&&!mT.length?'Méditation ce soir à 21 h.':'Bravo.'),ICO.ok);if(!l.rpe)h+=`<div class="todayx"><button data-today="L" data-i="${i}">Noter mon ressenti (RPE, genou)</button></div>`;}
   else if(bike&&now.getHours()>=12){const nd=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow===5?1:dow===3?5:3];h=card('rest','button','Aujourd’hui · prévu ce matin','Vélo pas fait ?','Pas de rattrapage ce soir : garde ton énergie. Prochaine séance '+nd+' matin. Si tu as quand même envie, touche pour la lancer.',ICO.play,' data-today="V"');}
-  else if(bike)h=card('','button',dow===5?'Ce matin · sortie longue':'Ce matin · avant le travail','Vélo · zone 2',estimate('V')+' min sur le home trainer · '+Z2[0]+' à '+Z2[1]+' bpm'+(dow===5?' · +10 à 15 min si tout va bien':'')+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
+  else if(bike)h=card('','button',longDay()?'Ce matin · sortie longue':'Ce matin · avant le travail','Vélo · zone 2',estimate('V')+' min · MyWhoosh « '+mwName().replace(/ - .*/,'')+' » · '+Z2[0]+' à '+Z2[1]+' bpm'+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
   else h=card('rest','button','Aujourd’hui · cardio','Vélo à valider','Demande à ton kiné si tu peux pédaler. En attendant : gainage ou Express.'+(medDay?' Méditation à 21 h.':''),ICO.play,' data-today="V"');
  }else if(medDay){
   h=mT.length?card('ok','div','Aujourd’hui · fait','Méditation',Math.round(mT[mT.length-1].dur/60)+' min. Bonne soirée.',ICO.ok):card('med','button','Aujourd’hui · 21h','Méditation','Pas de sport aujourd’hui : ta séance du soir, en 8, 15 ou 25 min.',ICO.play,' data-today="M"');

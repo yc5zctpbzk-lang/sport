@@ -1,0 +1,15 @@
+<workout_file>
+  <author>Sport</author>
+  <name>Sport V1 - Decouverte 25 min</name>
+  <description>Semaines 1 et 2. Echauffement 6 min, 3 blocs de 5 min en zone 2, retour au calme 3 min. Cadence 85-95, toujours assis, resistance legere.</description>
+  <sportType>bike</sportType>
+  <tags><tag name="Zone 2"/><tag name="Sport"/></tags>
+  <workout>
+    <Warmup Duration="240" PowerLow="0.45" PowerHigh="0.55" Cadence="85"><textevent timeoffset="5" message="Echauffement : resistance minimale, le genou se reveille"/></Warmup>
+    <Warmup Duration="120" PowerLow="0.55" PowerHigh="0.62" Cadence="88"><textevent timeoffset="5" message="Monte doucement, tu parles encore facilement"/></Warmup>
+    <SteadyState Duration="300" Power="0.63" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 1/3 : Cadence 85 a 95, buste relache"/></SteadyState>
+    <SteadyState Duration="300" Power="0.66" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 2/3 : Respire par le ventre, epaules basses"/></SteadyState>
+    <SteadyState Duration="300" Power="0.63" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 3/3 : Genoux dans l axe des pieds"/></SteadyState>
+    <Cooldown Duration="180" PowerLow="0.55" PowerHigh="0.40" Cadence="85"><textevent timeoffset="5" message="Retour au calme. Bois, puis etire mollets et ischios"/></Cooldown>
+  </workout>
+</workout_file>

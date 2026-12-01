@@ -1,0 +1,20 @@
+<workout_file>
+  <author>Sport</author>
+  <name>Sport V6 - Sortie longue 50 min</name>
+  <description>Le samedi, a partir de la semaine 5. 40 min de zone 2 continue, en alternant 63 et 66 % toutes les 5 min. Pas de tempo. 50 min au total.</description>
+  <sportType>bike</sportType>
+  <tags><tag name="Zone 2"/><tag name="Sport"/></tags>
+  <workout>
+    <Warmup Duration="240" PowerLow="0.45" PowerHigh="0.55" Cadence="85"><textevent timeoffset="5" message="Echauffement : resistance minimale, le genou se reveille"/></Warmup>
+    <Warmup Duration="120" PowerLow="0.55" PowerHigh="0.62" Cadence="88"><textevent timeoffset="5" message="Monte doucement, tu parles encore facilement"/></Warmup>
+    <SteadyState Duration="300" Power="0.63" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 1/8 : Cadence 85 a 95, buste relache"/></SteadyState>
+    <SteadyState Duration="300" Power="0.66" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 2/8 : Respire par le ventre, epaules basses"/></SteadyState>
+    <SteadyState Duration="300" Power="0.63" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 3/8 : Genoux dans l axe des pieds"/></SteadyState>
+    <SteadyState Duration="300" Power="0.66" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 4/8 : Pedale rond, sans a-coups"/></SteadyState>
+    <SteadyState Duration="300" Power="0.63" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 5/8 : Reste assis, mains legeres"/></SteadyState>
+    <SteadyState Duration="300" Power="0.66" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 6/8 : Tu dois pouvoir parler"/></SteadyState>
+    <SteadyState Duration="300" Power="0.63" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 7/8 : Cadence 85 a 95, buste relache"/></SteadyState>
+    <SteadyState Duration="300" Power="0.66" Cadence="90"><textevent timeoffset="5" message="Zone 2 bloc 8/8 : Respire par le ventre, epaules basses"/></SteadyState>
+    <Cooldown Duration="240" PowerLow="0.55" PowerHigh="0.40" Cadence="85"><textevent timeoffset="5" message="Retour au calme. Bois, puis etire mollets et ischios"/></Cooldown>
+  </workout>
+</workout_file>
