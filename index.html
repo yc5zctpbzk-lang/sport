@@ -527,12 +527,63 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 .fadein{animation:mfade 1.6s ease both}
 @keyframes mfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fadein{animation:none}}
+/* Accueil : tableau de bord */
+#v-accueil:not([hidden]){display:flex;flex-direction:column;gap:16px}
+.ahead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:6px}
+.ahead h1{font-size:44px;line-height:.95;font-weight:800;text-transform:uppercase}
+.ahead .eyebrow::first-letter{text-transform:uppercase}
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:16px 6px 14px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.ring1{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0;padding:0;border-radius:14px}
+.ring1 svg{width:64px;height:64px;display:block}
+.ring1 b{font-family:var(--display);font-size:19px;font-weight:700;line-height:1;white-space:nowrap}
+.ring1 b small{font-size:12.5px;color:var(--muted);font-weight:600}
+.ring1>span{font-size:11px;color:var(--muted);line-height:1.2}
+.atiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.atile{padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;min-width:0}
+.atile .al{font-size:12px;color:var(--muted);font-weight:600}
+.atile b{font-family:var(--display);font-size:30px;font-weight:800;line-height:1}
+.atile b small{font-size:16px;color:var(--muted);font-weight:700}
+.atile svg{width:100%;height:28px;display:block}
+.atile .as{font-size:12px;color:var(--muted)}
+.adays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:5px 0}
+.adays i{height:20px;border-radius:5px;display:block}
+.anext{padding:0;gap:0;overflow:hidden}
+.anext h3{padding:14px 16px 4px;font-size:15px;letter-spacing:.12em;color:var(--muted)}
+.arow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);text-align:left;width:100%}
+.anext h3+.arow{border-top:0}
+.arow .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.arow strong{display:block;font-size:14.5px;line-height:1.25}.arow small{display:block;font-size:12.5px;color:var(--muted)}
+.arow .tm{font-size:12px;color:var(--muted);white-space:nowrap}
+.hyd .vh .eyebrow{color:var(--rest)}
+@media (max-width:380px){.ring1 svg{width:58px;height:58px}.ring1 b{font-size:17px}.ring1 b small{font-size:11.5px}.ahead h1{font-size:38px}}
 </style>
 
 <div class="wrap">
 
 <!-- ACCUEIL -->
-<section class="view" id="v-home" aria-label="Séances">
+<!-- ACCUEIL -->
+<section class="view" id="v-accueil" aria-label="Accueil">
+  <div class="ahead">
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><p class="eyebrow" id="aDate"></p><h1 id="aHello">Bonjour</h1></div>
+    <button class="icon" id="aGuides" aria-label="Guides et réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg></button>
+  </div>
+  <div class="rings" id="aRings"></div>
+  <button class="resume" id="aResume" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span style="min-width:0"><b>Reprendre</b><span id="aResumeT"></span></span></button>
+  <div id="today" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="card hyd" id="hyd"></div>
+  <div class="card bilan" id="bilan" hidden></div>
+  <button class="hintbtn warnb" id="kneeHint" hidden><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="hintbtn gold" id="badgeHint" hidden><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="hintbtn" id="testHint" hidden><span>Semaine de test : <b>pompes max et gainage max</b>, 5 min avant ta séance.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="hintbtn" id="bkHint" hidden><span><b>Sauvegarde</b> : exporte tes données, elles ne sont que sur ce téléphone.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="hintbtn" id="wHint" hidden><span><b>Pesée de la semaine</b> : note ton poids dans Progrès.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="hintbtn" id="mHint" hidden><span><b>Mensuration du mois</b> : mesure ton tour de taille dans Progrès.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="atiles" id="aTiles"></div>
+  <div class="card anext" id="aNext"></div>
+</section>
+
+<!-- ACCUEIL SÉANCES -->
+<section class="view" id="v-home" hidden aria-label="Séances">
   <div class="hero">
     <div class="hero-top">
       <div>
@@ -541,22 +592,13 @@ details.g[open] summary .plus{transform:rotate(45deg)}
       </div>
       <div class="weekbig"><b class="num" id="wkNum">1</b><small id="wkSmall">sem. sur 8</small></div>
     </div>
-    <div id="today" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="cyc" id="cyc" role="group" aria-label="Choisir le cycle"><button data-c="1" aria-pressed="true">Cycle 1 · reprise</button><button data-c="2" aria-pressed="false">Cycle 2 · après S8</button></div>
     <div class="weeks" id="weeks" role="group" aria-label="Choisir la semaine"></div>
     <div class="phase"><strong id="phTitle"></strong><p id="phText"></p><button class="calhint" id="calHint" hidden></button></div>
   </div>
   <div class="card vol" id="vol"></div>
-  <div class="card hyd" id="hyd"></div>
-  <div class="card bilan" id="bilan" hidden></div>
-  <button class="hintbtn warnb" id="kneeHint" hidden><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="hintbtn" id="mSug" hidden style="background:rgba(140,155,255,.12);border-color:rgba(140,155,255,.4)"><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button class="hintbtn gold" id="badgeHint" hidden><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="resume" id="resumeBar" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span style="min-width:0"><b id="rsTitle">Reprendre</b><span id="rsText"></span></span></button>
-  <button class="hintbtn" id="testHint" hidden><span>Semaine de test : <b>pompes max et gainage max</b>, 5 min avant ta séance.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button class="hintbtn" id="bkHint" hidden><span><b>Sauvegarde</b> : exporte tes données, elles ne sont que sur ce téléphone.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button class="hintbtn" id="wHint" hidden><span><b>Pesée de la semaine</b> : note ton poids dans Progrès.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button class="hintbtn" id="mHint" hidden><span><b>Mensuration du mois</b> : mesure ton tour de taille dans Progrès.</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="cards" id="cards"></div>
   <p class="last" id="lastLine" hidden></p>
   <div class="rules">
@@ -741,6 +783,7 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 
 <!-- GUIDES -->
 <section class="view" id="v-guides" hidden aria-label="Guides">
+  <button class="back" id="gdBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Accueil</button>
   <div class="dhead"><p class="eyebrow">Avant, pendant, après</p><h1>Guides</h1></div>
   <div class="card"><h3>Apparence</h3><div class="seg" id="thSeg" role="group" aria-label="Apparence"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div><p>Auto suit le réglage de ton iPhone. Les lecteurs de gainage et de méditation restent sombres, pour l’image.</p></div>
 
@@ -859,11 +902,11 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 </div>
 
 <nav class="nav" aria-label="Navigation">
-  <button data-v="home" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séances</button>
+  <button data-v="accueil" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séances</button>
   <button data-v="medit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5c3 2.2 3 4.3 0 5.3M12 20.5c-3-2.2-3-4.3 0-5.3M3.5 12c2.2-3 4.3-3 5.3 0M20.5 12c-2.2 3-4.3 3-5.3 0"/></svg>Méditer</button>
   <button data-v="repas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg>Repas</button>
   <button data-v="prog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Progrès</button>
-  <button data-v="guides"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg>Guides</button>
 </nav>
 
 <!-- LECTEUR -->
@@ -1235,7 +1278,7 @@ function renderHome(){
  const Wt=store.get('weights',[]),lastW=Wt.length?new Date(Wt[Wt.length-1].d+'T12:00:00').getTime():0;
  $('#bkHint').hidden=!needBk;$('#wHint').hidden=needBk||!(Wt.length?Date.now()-lastW>7*864e5:nData>=1);
  {const Z=store.get('waist',[]),lz=Z.length?new Date(Z[Z.length-1].d+'T12:00:00').getTime():0;$('#mHint').hidden=needBk||!$('#wHint').hidden||!(Z.length?Date.now()-lz>30*864e5:Wt.length>=1);}
- renderToday();renderVol();renderHyd();renderBilan();renderAlerts();renderMSug();
+ renderToday();renderVol();renderHyd();renderBilan();renderAlerts();renderMSug();renderAccueil();
  const run=getRun();
  if(run){$('#resumeBar').hidden=false;$('#rsTitle').textContent='Reprendre '+SESS[run.sid].eye;$('#rsText').textContent='Séance interrompue · étape '+(run.i+1)+' sur '+build2(run).length;}else $('#resumeBar').hidden=true;
  const h=store.get('hist',[]);
@@ -2247,12 +2290,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- Navigation ---------- */
 function show(v){
- ['home','detail','core','medit','repas','prog','guides','kine'].forEach(k=>$('#v-'+k).hidden=k!==v);
+ ['accueil','home','detail','core','medit','repas','prog','guides','kine'].forEach(k=>$('#v-'+k).hidden=k!==v);
  if(v==='repas'){rDay=null;rWeek=0;renderRepas();}
- if(v==='home')renderHome();
+ if(v==='home'||v==='accueil')renderHome();
  if(v==='medit')renderMedit();
  if(v==='prog')renderProg();
- const tab=v==='detail'||v==='core'?'home':v==='kine'?'prog':v;
+ const tab=v==='detail'||v==='core'?'home':v==='kine'?'prog':v==='guides'?'accueil':v;
  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab?'page':'false'));
 }
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;show(b.dataset.v);window.scrollTo(0,0);});
@@ -2662,7 +2705,7 @@ function waterGoal(){const ds=dayStr(new Date()),H=store.get('hist',[]).filter(x
  return {ml:2000+(mins>=15?500:0)+(bk?250:0),why:bk?'vélo aujourd’hui':mins>=15?'séance aujourd’hui':''};}
 const waterDay=d=>(store.get('water',{})[d||dayStr(new Date())]||0);
 function addWater(ml){const W=store.get('water',{}),d=dayStr(new Date());W[d]=Math.max(0,Math.min(6000,(W[d]||0)+ml));
- const ks=Object.keys(W).sort();while(ks.length>60)delete W[ks.shift()];store.set('water',W);renderHyd();}
+ const ks=Object.keys(W).sort();while(ks.length>60)delete W[ks.shift()];store.set('water',W);renderHyd();try{renderAccueil();}catch(e){}}
 const L1=ml=>fmtN(ml/1000,ml%1000===0?0:ml%100===0?1:2);
 function renderHyd(){const el=$('#hyd');if(!el)return;const g=waterGoal(),v=waterDay(),n=Math.ceil(g.ml/250),f=v/250;
  const hr=new Date().getHours(),exp=Math.min(1,Math.max(0,(hr-7)/14)),late=v<g.ml*exp-500;
@@ -2671,8 +2714,7 @@ function renderHyd(){const el=$('#hyd');if(!el)return;const g=waterGoal(),v=wate
  el.innerHTML=`<div class="vh"><span class="eyebrow">Hydratation</span><b class="num">${L1(v)}<small> / ${L1(g.ml)} L</small></b></div>
  <div class="glasses" role="img" aria-label="${Math.floor(f)} verres sur ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<Math.floor(f)?'on':i<f?'half':''}"></i>`).join('')}</div>
  <div class="hbtns"><button data-w="250" aria-label="Ajouter un verre de 25 cl">+ 25 cl</button><button data-w="500" aria-label="Ajouter une gourde de 50 cl">+ 50 cl</button><button class="undo" data-w="-250" aria-label="Retirer un verre">−</button></div>
- <p style="margin:0;font-size:13.5px;color:var(--muted)">${g.why?'Objectif relevé : '+g.why+'. ':''}${msg}</p>
- <button class="protline" id="protLine"><span><b>Protéines du jour</b> : ${p.eat} / ${p.plan} g d’après tes repas cochés</span><span class="pb"><i style="width:${Math.min(100,p.eat/Math.max(1,p.plan)*100)}%"></i></span></button>`;}
+ <p style="margin:0;font-size:13.5px;color:var(--muted)">${g.why?'Objectif relevé : '+g.why+'. ':''}${msg}</p>`;}
 $('#hyd').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){addWater(+b.dataset.w);return;}if(e.target.closest('#protLine')){show('repas');window.scrollTo(0,0);}});
 $('#dnWater').addEventListener('click',()=>{addWater(500);$('#dnWater').textContent='C’est noté : '+L1(waterDay())+' L aujourd’hui';});
 function renderHWeek(){const W=store.get('water',{}),t=new Date(),cols=[];let sum=0,nd=0;
@@ -2747,6 +2789,51 @@ function openShop(off){const L=shopList(off),k='shop:'+wKey(off),C=store.get(k,{
   try{if(navigator.share){await navigator.share({title:'Courses',text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(txt);$('#shMsg').textContent='Liste copiée : colle-la dans Notes ou Rappels.';}catch(e){$('#shMsg').textContent='Partage impossible sur ce navigateur.';}});}
 
+/* ---------- Accueil : tableau de bord ---------- */
+function ringSvg(v,max,col){const C=163.4,f=max>0?Math.min(1,v/max):0;return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--surface-2)" stroke-width="8"/>${f>0?`<circle cx="32" cy="32" r="26" fill="none" style="stroke:${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C}" transform="rotate(-90 32 32)"/>`:''}${f>=1?'<path d="M24 32.5 30 38 41 26" fill="none" style="stroke:'+col+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;}
+const SLOT_T={pdj:'7h30',dej:'12h30',col:'16h',din:'20h'},SLOT_H={pdj:9.5,dej:14,col:17.5,din:21.5};
+const ICM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg>';
+const ICN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+const SUGT={R4:['Respiration 4-7-8','3 min · avant de dormir'],RC:['Respiration carrée','5 min · le cœur redescend'],4:['Cohérence cardiaque','8 min · pour souffler'],F:['Pause fringale','3 min · si l’envie de grignoter arrive']};
+function renderAccueil(){if(!$('#aRings'))return;const now=new Date(),h=now.getHours(),ds=dayStr(now);
+ $('#aHello').textContent=h<5?'Bonne nuit':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+ $('#aDate').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · semaine '+week+(cycle===2?' · cycle 2':'');
+ const v=weekMins(0),T=volTarget(),tot=v.mus+v.bike+v.core,g=waterGoal(),w=waterDay(),p=protToday(),mt=mHist().filter(x=>dayStr(new Date(x.date))===ds),mm=Math.round(mt.reduce((a,x)=>a+(x.dur||0),0)/60);
+ const R=[{k:'prog',v:tot,max:T,col:'var(--effort)',b:tot,u:'/'+T,l:'min actives',a:tot+' minutes actives sur '+T+' cette semaine'},
+  {k:'eau',v:w,max:g.ml,col:'var(--rest)',b:L1(w),u:'/'+L1(g.ml)+' L',l:'eau',a:L1(w)+' litre sur '+L1(g.ml)},
+  {k:'repas',v:p.eat,max:p.plan,col:'var(--ok)',b:p.eat,u:'/'+p.plan+' g',l:'protéines',a:p.eat+' grammes de protéines sur '+p.plan},
+  {k:'medit',v:mt.length,max:1,col:'#B39DFF',b:mm,u:' min',l:'méditation',a:mm+' minutes de méditation aujourd’hui'}];
+ $('#aRings').innerHTML=R.map(r=>`<button class="ring1" data-go="${r.k}" aria-label="${r.a}">${ringSvg(r.v,r.max,r.col)}<b class="num">${r.b}<small>${r.u}</small></b><span>${r.l}</span></button>`).join('');
+ const run=getRun();$('#aResume').hidden=!run;if(run)$('#aResumeT').textContent=SESS[run.sid].eye+' · '+SESS[run.sid].title+' · reprendre là où tu t’es arrêté';
+ // poids
+ const W=store.get('weights',[]);let t1;
+ if(W.length){const l=W[W.length-1],lim=dayStr(new Date(Date.now()-14*864e5)),ref=W.filter(x=>x.d<=lim).pop()||W[0],d=l.kg-ref.kg,pts=W.slice(-8),mn=Math.min(...pts.map(x=>x.kg)),mx=Math.max(...pts.map(x=>x.kg));
+  const pl=pts.map((x,i)=>Math.round(i/Math.max(1,pts.length-1)*140)+','+(mx===mn?14:Math.round(4+(mx-x.kg)/(mx-mn)*20))).join(' ');
+  t1=`<button class="atile" data-go="poids"><span class="al">Poids</span><b class="num">${fmtN(l.kg,1)} <small>kg</small></b>${pts.length>1?`<svg viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pl}" fill="none" style="stroke:var(--ok)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}<span class="as"${ref!==l?` style="color:${d<=0?'var(--ok)':'var(--warn)'}"`:''}>${ref===l?'Première pesée notée':(d<=0?'−':'+')+fmtN(Math.abs(d),1)+' kg depuis le '+ddk(ref.d)}</span></button>`;}
+ else t1=`<button class="atile" data-go="poids"><span class="al">Poids</span><b class="num">– <small>kg</small></b><span class="as">Note ta première pesée</span></button>`;
+ // série : les jours actifs de la semaine
+ const ws=weekStart(now),H=store.get('hist',[]);let act=0;const days=[];
+ for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(d.getDate()+i);const k=dayStr(d),X=H.filter(x=>dayStr(new Date(x.date))===k);if(X.length)act++;
+  days.push(`<i style="background:${X.some(isMus)?'var(--effort)':X.some(x=>x.sid==='V')?'var(--warn)':X.length?'#B39DFF':'var(--surface-2)'}${k===ds?';box-shadow:0 0 0 2px var(--fg2)':''}" title="${'LMMJVSD'[i]}"></i>`);}
+ const st=streaks();
+ const t2=`<button class="atile" data-go="serie"><span class="al">Série</span><b class="num">${st.cur} <small>semaine${st.cur>1?'s':''}</small></b><div class="adays" aria-hidden="true">${days.join('')}</div><span class="as">${act} jour${act>1?'s':''} actif${act>1?'s':''} cette semaine</span></button>`;
+ $('#aTiles').innerHTML=t1+t2;
+ // ensuite : les prochains repas et la méditation du jour
+ const di=(now.getDay()+6)%7,E=eatOf(ds),hh=h+now.getMinutes()/60,rows=[];
+ SLOTS.filter(sl=>!E[sl]&&hh<SLOT_H[sl]).slice(0,2).forEach(sl=>{const id=mealAt(di,sl),m=MEALS[id],t=mTot(id);
+  rows.push(`<button class="arow" data-go="repas"><span class="ic" style="background:rgba(91,214,154,.14);color:var(--ok)">${ICM}</span><span style="min-width:0"><strong>${SLOTN[sl]} · ${m.n}</strong><small>${m.min} min · ${t.p} g de protéines${m.tag&&/Four/.test(m.tag)?' · '+m.tag.toLowerCase():''}</small></span><span class="tm">${SLOT_T[sl]}</span></button>`);});
+ if(!mt.length){const sg=mSuggest(),k=sg?sg.k:null,tx=k!=null&&SUGT[k]?SUGT[k]:['Méditation','8, 15 ou 25 min · le programme t’attend'];
+  rows.push(`<button class="arow" data-go="${k!=null?'msug':'medit'}" data-k="${k!=null?k:''}"><span class="ic" style="background:rgba(140,155,255,.16);color:#9FB2FF">${ICN}</span><span style="min-width:0"><strong>${tx[0]}</strong><small>${tx[1]}</small></span><span class="tm">${k==='R4'?'22h':k!=null?'maintenant':''}</span></button>`);}
+ $('#aNext').innerHTML=rows.length?'<h3>Ensuite</h3>'+rows.join(''):'<h3>Ensuite</h3><div class="arow" style="grid-template-columns:1fr"><span><strong>Tout est fait pour aujourd’hui</strong><small>Bonne soirée, et bonne récupération.</small></span></div>';}
+$('#v-accueil').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const k=b.dataset.go;
+ if(k==='prog')goCard('#stCard');else if(k==='eau'){try{$('#hyd').scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}}
+ else if(k==='repas'){show('repas');window.scrollTo(0,0);}else if(k==='medit'){show('medit');window.scrollTo(0,0);}
+ else if(k==='msug'){const kk=b.dataset.k,key=/^\d$/.test(kk)?+kk:kk;show('medit');window.scrollTo(0,0);mStart(key,8);}
+ else if(k==='poids')goCard('#wCard');else if(k==='serie')goCard('#stCard');});
+$('#aGuides').addEventListener('click',()=>{show('guides');window.scrollTo(0,0);});
+$('#gdBack').addEventListener('click',()=>{show('accueil');window.scrollTo(0,0);});
+$('#aResume').addEventListener('click',()=>$('#resumeBar').click());
+
 /* ---------- Thème ---------- */
 function applyTheme(){const t=store.get('theme','dark'),r=document.documentElement;r.dataset.theme=t;
  let light=t==='light';try{if(t==='auto')light=matchMedia('(prefers-color-scheme: light)').matches;}catch(e){}
@@ -2772,10 +2859,10 @@ function bkRemind(){
  const later=()=>{store.set('bkSnooze',Date.now()+3*864e5);closeTuto();};
  $('#tClose').addEventListener('click',later);$('#rbNo').addEventListener('click',later);
  $('#rbYes').addEventListener('click',async()=>{closeTuto();await doExport();toast($('#bkMsg').textContent);});}
-if(!location.hash)setTimeout(bkRemind,1500);
+if(!/mediter/.test(location.hash))setTimeout(bkRemind,1500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#player').hidden&&$('#gPlayer').hidden&&$('#mPlayer').hidden&&!$('#v-home').hidden)renderHome();});
 renderHome();
-const goHash=()=>{if(location.hash==='#mediter'){show('medit');window.scrollTo(0,0);}};goHash();window.addEventListener('hashchange',goHash);
+const goHash=()=>{const h=location.hash;if(h==='#mediter'){show('medit');window.scrollTo(0,0);}else if(h==='#seances'){show('home');window.scrollTo(0,0);}else if(h==='#accueil'){show('accueil');window.scrollTo(0,0);}};goHash();window.addEventListener('hashchange',goHash);
 if('serviceWorker' in navigator&&/netlify\.app$|github\.io$/.test(location.hostname)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 })();
 </script>
