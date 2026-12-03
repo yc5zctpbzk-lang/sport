@@ -406,6 +406,23 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 .adjbox{padding:12px 14px;border-radius:14px;font-size:14px;background:var(--rest-soft);border:1px solid rgba(79,195,247,.35)}
 .adjbox.down{background:rgba(255,181,71,.12);border-color:rgba(255,181,71,.45)}
 .adjbox b{display:block;margin-bottom:2px}
+.pf{display:flex;flex-direction:column;gap:14px}
+.pf .q{display:flex;flex-direction:column;gap:6px}
+.pf .q>span{font-size:13px;font-weight:600;color:var(--muted)}
+.pf .seg.multi button[aria-pressed="true"]{background:var(--effort);color:#1A0C06}
+.pf h4{margin:6px 0 0;font-family:var(--display);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
+.ci{padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.ci h3{margin:0}
+.ci .q{display:flex;flex-direction:column;gap:6px}
+.ci .q>span{font-size:13px;font-weight:600;color:var(--muted)}
+.ci .seg button{font-size:13.5px;padding:0 4px}
+.ci .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.ci .row2 .cta{min-height:48px;font-size:18px}
+.cichip{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left;width:100%;font-size:13.5px;color:var(--muted)}
+.cichip b{color:var(--fg);font-weight:600}
+.cichip.warn{border-color:rgba(255,181,71,.5);background:rgba(255,181,71,.10)}
+.cichip.stop{border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.10)}
+.cichip span{flex:1;min-width:0}
 /* Échauffement animé */
 .panim{width:100%;max-width:380px;height:min(24vh,180px);border-radius:18px;display:block;margin:4px 0}
 .pmain.hasanim .ring{width:min(54vw,210px,25vh)}
@@ -553,8 +570,10 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 <section class="view" id="v-accueil" aria-label="Accueil">
   <div class="ahead">
     <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><p class="eyebrow" id="aDate"></p><h1 id="aHello">Bonjour</h1></div>
-    <button class="icon" id="aGuides" aria-label="Guides et réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg></button>
+    <div style="display:flex;gap:8px"><button class="icon" id="aProf" aria-label="Mon profil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    <button class="icon" id="aGuides" aria-label="Guides et réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg></button></div>
   </div>
+  <div id="ciBox"></div>
   <div class="rings" id="aRings"></div>
   <button class="resume" id="aResume" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span style="min-width:0"><b>Reprendre</b><span id="aResumeT"></span></span></button>
   <div id="today" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -774,10 +793,11 @@ details.g[open] summary .plus{transform:rotate(45deg)}
 <section class="view" id="v-guides" hidden aria-label="Guides">
   <button class="back" id="gdBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Accueil</button>
   <div class="dhead"><p class="eyebrow">Avant, pendant, après</p><h1>Guides</h1></div>
+  <div class="card"><h3>Mon profil</h3><p id="gdProfT"></p><button class="ghost wide" id="gdProf">Modifier mon profil</button></div>
   <div class="card"><h3>Apparence</h3><div class="seg" id="thSeg" role="group" aria-label="Apparence"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div><p>Auto suit le réglage de ton iPhone. Les lecteurs de gainage et de méditation restent sombres, pour l’image.</p></div>
 
   <details class="g" open><summary><h3>Les bases du débutant</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
-    <p><b>Une seule charge : 12 kg.</b> Ton kettlebell ne change pas, ce sont donc les reps et le tempo qui règlent l’effort. Arrête chaque série quand tu pourrais encore en faire 2 ou 3 propres. Si tu n’atteins pas le bas de la fourchette, prends la version plus facile du tuto.</p>
+    <p><b>Une seule charge : <span class="kbw">12 kg</span>.</b> Ton kettlebell ne change pas, ce sont donc les reps et le tempo qui règlent l’effort. Arrête chaque série quand tu pourrais encore en faire 2 ou 3 propres. Si tu n’atteins pas le bas de la fourchette, prends la version plus facile du tuto.</p>
     <p><b>RIR</b> = répétitions en réserve. C’est ton repère d’effort :</p>
     <div class="rir">
       <div><b>0</b><span>échec, jamais</span></div>
@@ -1112,7 +1132,57 @@ const EX={
   setup:'Debout face au mur, mains posées dessus, pieds parallèles largeur de hanches.',
   steps:['Monte lentement sur la pointe des pieds en 1 s.','Tiens 1 s en haut.','Redescends en 2 s.'],
   good:'Poids réparti sur les deux pieds.',bad:'Rebondir en bas.',
-  knee:'Jambes tendues sans verrouiller les genoux. Arrête si le genou tire.',easier:'Amplitude réduite.',harder:'Pause de 2 s en haut.',q:'mollets debout appui mur'}
+  knee:'Jambes tendues sans verrouiller les genoux. Arrête si le genou tire.',easier:'Amplitude réduite.',harder:'Pause de 2 s en haut.',q:'mollets debout appui mur'},
+ devsac:{name:'Développé assis bouteilles',short:'Développé',mus:['Épaules','Triceps','Pectoraux'],gear:'Chaise + 2 bouteilles d’eau de 1,5 L',reps:[10,15],rest:60,
+  setup:'Assis au fond de la chaise, dos contre le dossier, pieds à plat. Une bouteille dans chaque main, à hauteur des épaules, coudes sous les poignets.',
+  steps:['Rentre un peu le ventre pour coller le bas du dos au dossier.','Pousse les bouteilles au-dessus de la tête en 1 s.','Redescends en 3 s jusqu’aux épaules.'],
+  good:'Bras presque tendus en haut, poignets au-dessus des coudes.',bad:'Cambrer pour finir, épaules qui montent aux oreilles.',
+  knee:'Assis, genoux à 90°, pieds à plat : le genou ne travaille pas.',easier:'Une seule bouteille à deux mains.',harder:'4 s à la descente, ou un sac à dos chargé tenu contre la poitrine.',q:'seated dumbbell shoulder press water bottles'},
+ pserr:{name:'Pompes inclinées serrées',short:'Pompes serrées',mus:['Triceps','Pectoraux'],gear:'Plan de travail ou table stable',reps:[8,12],rest:60,
+  setup:'Mains sur le bord du plan de travail, écartées de la largeur des épaules. Recule les pieds, parallèles, corps bien droit.',
+  steps:['Serre fessiers et ventre.','Descends en 2 s, coudes qui frôlent le corps.','Repousse en 1 s jusqu’aux bras tendus.'],
+  good:'Coudes collés au corps : ce sont les triceps qui poussent.',bad:'Coudes qui s’ouvrent, bassin qui tombe.',
+  knee:'Debout, pieds parallèles, genoux à peine déverrouillés : aucun appui sur le genou.',easier:'Monte les mains plus haut (plan de travail, mur).',harder:'3 s à la descente.',q:'close grip incline push up'},
+ rowsac:{name:'Rowing sac à dos un bras',short:'Rowing un bras',mus:['Dos','Biceps'],gear:'Table + sac à dos chargé (livres, bouteilles)',reps:[10,15],side:1,sideLabel:'Bras',rest:60,
+  setup:'Debout, une main sur la table, pieds parallèles largeur de hanches, genoux légèrement fléchis. Le sac pend au bout de l’autre bras, par la poignée du haut.',
+  steps:['Dos plat, regard vers le sol.','Tire le coude vers la hanche en 1 s, serre l’omoplate.','Redescends en 2 s, bras tendu.'],
+  good:'Le coude passe le long du corps, l’épaule reste basse.',bad:'Tourner le buste pour tirer.',
+  knee:'Genoux à peine fléchis, poids réparti sur les deux pieds, pas de pivot.',easier:'Moins de livres dans le sac.',harder:'Plus de charge, ou 2 s de pause en haut.',q:'one arm backpack row'},
+ curlsac:{name:'Curl bouteilles assis',short:'Curl',mus:['Biceps','Avant-bras'],gear:'Chaise + 2 bouteilles d’eau de 1,5 L',reps:[12,15],rest:45,
+  setup:'Assis au bord de la chaise, dos droit. Une bouteille dans chaque main, bras tendus le long du corps.',
+  steps:['Coudes collés au corps.','Monte les bouteilles vers les épaules en 1 s.','Redescends en 3 s.'],
+  good:'Seuls les avant-bras bougent.',bad:'Balancer le buste.',
+  knee:'Assis, pieds à plat : le genou ne travaille pas.',easier:'Bouteilles à moitié pleines.',harder:'4 s à la descente.',q:'seated water bottle bicep curl'},
+ rowkb2:{name:'Rowing kettlebell deux mains',short:'Rowing',mus:['Dos','Arrière d’épaules','Biceps'],gear:'Kettlebell 12 kg',reps:[8,12],rest:60,
+  setup:'Debout, pieds largeur de hanches, genoux à peine fléchis. Penche le buste à 45°, dos plat, kettlebell à deux mains par les cornes, bras tendus.',
+  steps:['Gaine le ventre, dos plat.','Tire le kettlebell vers le nombril en 1 s, serre les omoplates.','Redescends en 2 s.'],
+  good:'Le dos ne bouge pas, ce sont les bras qui tirent.',bad:'Dos rond, à-coups.',
+  knee:'Genoux à peine fléchis, pas de squat : tu te penches avec les hanches. Si le genou tire, prends le rowing un bras avec appui sur la table.',easier:'Buste moins penché.',harder:'2 s de pause en haut.',q:'kettlebell bent over row two hands'},
+ pullap:{name:'Écartés mini-bande',short:'Écartés bande',mus:['Arrière d’épaules','Haut du dos'],gear:'Mini-bande légère',reps:[12,15],rest:45,
+  setup:'Debout ou assis, mini-bande autour des mains, bras tendus devant toi à hauteur des épaules.',
+  steps:['Épaules basses.','Ouvre les bras en serrant les omoplates, en 1 s.','Reviens en 2 s sans relâcher la bande.'],
+  good:'Les omoplates se rapprochent, la nuque reste longue.',bad:'Épaules qui montent, bras qui plient.',
+  knee:'Assis ou debout pieds parallèles : le genou ne travaille pas.',easier:'Bande plus légère ou mains plus écartées.',harder:'2 s de pause bras ouverts.',q:'mini band pull apart'},
+ oiseauc:{name:'Oiseau assis',short:'Oiseau',mus:['Arrière d’épaules','Haut du dos'],gear:'Chaise + 2 petites bouteilles de 50 cl',reps:[10,15],rest:45,
+  setup:'Assis au bord de la chaise, pieds à plat. Penche le buste vers l’avant, dos plat, bouteilles sous les cuisses, bras presque tendus.',
+  steps:['Dos plat, nuque longue.','Ouvre les bras sur les côtés jusqu’à l’horizontale, en 1 s.','Redescends en 2 s.'],
+  good:'Les omoplates se serrent en haut.',bad:'Remonter le buste pour lancer les bras.',
+  knee:'Assis, genoux à 90°, pieds à plat.',easier:'Sans bouteilles.',harder:'2 s de pause en haut.',q:'seated rear delt fly'},
+ yassis:{name:'Y assis penché',short:'Y assis',mus:['Épaules','Bas des trapèzes'],gear:'Chaise, sans charge',reps:[8,12],rest:45,
+  setup:'Assis au bord de la chaise, buste penché vers l’avant, dos plat, bras tendus vers le sol, pouces vers le haut.',
+  steps:['Épaules basses.','Monte les bras en Y devant toi, jusqu’à l’alignement avec le buste.','Redescends en 2 s.'],
+  good:'Pouces vers le plafond, mouvement lent.',bad:'Lever les épaules, cambrer.',
+  knee:'Assis, pieds à plat : le genou ne travaille pas.',easier:'Bras pliés.',harder:'Une petite bouteille dans chaque main.',q:'seated Y raise prone'},
+ wallsl:{name:'Glissés muraux',short:'Glissés muraux',mus:['Épaules','Dentelés','Haut du dos'],gear:'Mur',reps:[8,12],rest:45,
+  setup:'Debout face au mur, à un petit pas, pieds parallèles. Avant-bras posés sur le mur, coudes à hauteur d’épaules.',
+  steps:['Rentre le ventre.','Fais glisser les avant-bras vers le haut en 2 s.','Redescends en 2 s.'],
+  good:'Les omoplates s’écartent et montent sans hausser les épaules.',bad:'Cambrer, décoller les avant-bras.',
+  knee:'Debout, genoux à peine déverrouillés.',easier:'Monte moins haut.',harder:'Décolle les avant-bras 1 s en haut.',q:'wall slides serratus'},
+ rotbt:{name:'Rotations externes couché',short:'Rotations externes',mus:['Coiffe des rotateurs','Arrière d’épaules'],gear:'Lit + petite bouteille de 50 cl',reps:[12,15],side:1,sideLabel:'Bras',rest:45,
+  setup:'Installe-toi assis sur le lit, puis allonge-toi sur le côté. Coude du bras du dessus collé au corps, plié à 90°, bouteille dans la main devant le ventre.',
+  steps:['Le coude ne quitte pas la hanche.','Tourne l’avant-bras vers le plafond en 2 s.','Redescends en 2 s.'],
+  good:'Mouvement lent, épaule basse.',bad:'Décoller le coude, tourner le buste.',
+  knee:'Couché sur le côté, un coussin entre les genoux si besoin.',easier:'Sans bouteille.',harder:'Bouteille de 1 L.',q:'side lying external rotation'}
 };
 const SESS={
  A:{id:'A',cls:'a',eye:'Séance A',title:'Poussée',focus:'Pectoraux · Épaules · Triceps · Gainage',list:[{id:'pompes'},{id:'dev'},{id:'lat'},{id:'tri'},{id:'rotext',from:4},{id:'halo',from:6},{id:'planche'}]},
@@ -1123,16 +1193,40 @@ const SESS={
  J:{id:'J',cls:'j',eye:'Bloc jambes',title:'Jambes',focus:'Fessiers · Cuisses · Mollets · validé par ton kiné',list:[{id:'pont'},{id:'clam'},{id:'slr'},{id:'mollets'}],
   warm:[{name:'Marche sur place',tip:'Doucement, sans forcer sur le genou.',d:60,pose:'march'}],cool:[{name:'Respiration lente',tip:'Inspire 4 s, expire 6 s.',d:30}]}
 };
+/* ---------- Profil ---------- */
+const PDEF={sexe:'h',age:47,taille:178,poids:95,cible:82,mus:3,velo:3,dmax:60,momMus:'soir',momVelo:'matin',kb:12,trx:true,bandes:true,trainer:true};
+let PROF=Object.assign({},PDEF,store.get('profile',{}));
+const MOMT={matin:'7h',midi:'12h30',soir:'18h30'},MOMW={matin:'ce matin',midi:'ce midi',soir:'ce soir'};
+const NEED={dev:'kb',tri:'kb',row1:'kb',curl:'kb',halo:'kb',shrug:'kb',rowkb2:'kb',trx:'trx',oiseau:'trx',trxy:'trx',lat:'bandes',rotext:'bandes',pullap:'bandes'};
+const ALT={dev:['devsac'],tri:['pserr'],row1:['rowsac'],curl:['curlsac'],halo:[],shrug:[],trx:['rowkb2','rowsac'],oiseau:['pullap','oiseauc'],trxy:['yassis'],lat:['wallsl'],rotext:['rotbt']};
+const hasG=g=>!g||(g==='kb'?PROF.kb>0:!!PROF[g]);
+function subId(id){if(hasG(NEED[id]))return id;for(const a of (ALT[id]||[]))if(hasG(NEED[a]))return a;return null;}
+function subList(ids){const seen={},o=[];ids.forEach(id=>{const x=subId(id);if(x&&!seen[x]){seen[x]=1;o.push(x);}});return o;}
+Object.defineProperty(SESS.X,'circuit',{get(){return subList(['pompes','trx','dev','planche']);},enumerable:true,configurable:true});
+function applyGear(){const k=PROF.kb||12;Object.keys(EX).forEach(id=>{const e=EX[id];['gear','name','setup'].forEach(f=>{if(e[f])e[f]=e[f].replace(/kettlebell \d+ kg/g,'kettlebell '+k+' kg').replace(/^Kettlebell \d+ kg/,'Kettlebell '+k+' kg');});});
+ document.querySelectorAll('.kbw').forEach(n=>n.textContent=k+' kg');}
+applyGear();
+const gearTxt=()=>{const g=[];if(PROF.kb)g.push('kettlebell '+PROF.kb+' kg');if(PROF.trx)g.push('TRX');if(PROF.bandes)g.push('mini-bandes');if(!g.length)g.push('poids du corps, bouteilles d’eau et sac à dos');return g.join(', ');};
+/* Point du jour : sommeil, énergie, genou au réveil, temps disponible */
+const CIK=[0,2,4,7],CIKL=['rien','un peu','gênant','douloureux'],CISL=['mal dormi','sommeil moyen','bien dormi'],CIEL=['énergie basse','énergie normale','énergie haute'];
+const ci=()=>{const c=store.get('checkin',null);return c&&c.d===dayStr(new Date())?c:null;};
+const ciTime=()=>{const c=ci();return c&&c.time?c.time:0;};
+const ciKnee=()=>{const c=ci();return c?c.knee:0;};
+const capMin=()=>Math.min(PROF.dmax>=60?99:PROF.dmax,ciTime()||99);
+function kneeRun(){const K=store.get('ciHist',{}),d=new Date();let n=0;for(let i=0;i<10;i++){const x=new Date(d);x.setDate(x.getDate()-i);const v=K[dayStr(x)];if(v==null){if(i===0)continue;break;}if(v>=2)n++;else break;}return n;}
 /* ---------- Vélo (home trainer + MyWhoosh) ---------- */
-const AGE=47,FCMAX=Math.round(208-.7*AGE),Z2=[Math.round(FCMAX*.6),Math.round(FCMAX*.7)],Z3=[Math.round(FCMAX*.7),Math.round(FCMAX*.8)];
+let AGE,FCMAX,Z2,Z3;
+function zones(){AGE=+PROF.age||47;FCMAX=Math.round(PROF.sexe==='f'?206-.88*AGE:208-.7*AGE);Z2=[Math.round(FCMAX*.6),Math.round(FCMAX*.7)];Z3=[Math.round(FCMAX*.7),Math.round(FCMAX*.8)];}
+zones();
 // z = blocs de 5 min en zone 2, t = blocs tempo de 3 min (+ 2 min faciles)
 let ftp=+store.get('ftp',0)||0;
 const wt=(lo,hi)=>ftp?' · '+Math.round(ftp*lo/5)*5+(hi?' à '+Math.round(ftp*hi/5)*5:'')+' W':'';
 const longDay=()=>new Date().getDay()===6&&(cycle===2||week>=5);
-function mwName(){if(adjFor('V')<0)return 'Sport R - Recuperation 25 min';if(longDay())return 'Sport V6 - Sortie longue 50 min';if(cycle===2)return week===1?'Sport V2 - Endurance 30 min':'Sport V5 - Seance complete 45 min';
+function mwName(){if(adjFor('V')<0)return 'Sport R - Recuperation 25 min';{const B=bikeSteps();if(B.trim){const m=Math.round(B.reduce((a,x)=>a+x.d,0)/60),MW=[[25,'Sport V1 - Decouverte 25 min'],[30,'Sport V2 - Endurance 30 min'],[35,'Sport V3 - Endurance et tempo 35 min'],[40,'Sport V4 - Endurance et tempo 40 min'],[45,'Sport V5 - Seance complete 45 min']].filter(x=>x[0]<=m+2).pop();return MW?MW[1]:'Sport R - Recuperation 25 min';}}if(longDay())return 'Sport V6 - Sortie longue 50 min';if(cycle===2)return week===1?'Sport V2 - Endurance 30 min':'Sport V5 - Seance complete 45 min';
  return week<=2?'Sport V1 - Decouverte 25 min':week<=4?'Sport V2 - Endurance 30 min':week===5?'Sport V3 - Endurance et tempo 35 min':week===6?'Sport V4 - Endurance et tempo 40 min':'Sport V5 - Seance complete 45 min';}
 function bikeCfg(){if(longDay())return {z:8,t:0};if(cycle===2)return week===1?{z:4,t:0}:{z:4,t:3};return week<=2?{z:3,t:0}:week<=4?{z:4,t:0}:week===5?{z:3,t:2}:week===6?{z:3,t:3}:{z:4,t:3};}
-function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t;if(a<0){t=0;z=Math.max(2,z-1);}else if(a>0&&!longDay())z+=1;
+function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t,trim=false;if(a<0){t=0;z=Math.max(2,z-1);}else if(a>0&&!longDay())z+=1;
+ {const cap=capMin(),cd=(longDay()||week>=3||cycle===2?4:3)+2.3,tot=()=>6+5*z+5*t+cd;while(tot()>cap){if(t>0)t--;else if(z>2)z--;else break;trim=true;}}
  const st=[],cues=['cadence 85 à 95, buste relâché','respire par le ventre, épaules basses','genoux dans l’axe des pieds','pédale rond, sans à-coups','reste assis, mains légères sur le guidon','tu dois pouvoir parler, pas chanter'];
  st.push({t:'timed',kind:'calm',chip:'Échauffement 1/2',name:'Pédalage très facile',sub:'Résistance minimale, cadence 80 à 85 tr/min'+wt(.45,.55)+'. Le matin, le genou est plus raide : prends ton temps.',d:240,bike:1,say:'Résistance minimale, cadence 80 à 85.'});
  st.push({t:'timed',kind:'calm',chip:'Échauffement 2/2',name:'Monte doucement',sub:'Cadence 85 à 90'+wt(.55,.62)+', respiration plus ample. Tu parles encore facilement.',d:120,bike:1,say:'Monte doucement, cadence 85 à 90.'});
@@ -1143,7 +1237,7 @@ function bikeSteps(){const p=bikeCfg(),a=adjFor('V');let z=p.z,t=p.t;if(a<0){t=0
  st.push({t:'timed',kind:'calm',chip:'Retour au calme 2/4',name:'Étirement des mollets',sub:'Mains au mur, une jambe tendue derrière, talon au sol. 20 s par jambe.',d:40});
  st.push({t:'timed',kind:'calm',chip:'Retour au calme 3/4',name:'Étirement des ischios',sub:'Assis au bord de la chaise, une jambe tendue talon au sol : penche le buste dos droit. 20 s par jambe, sans forcer.',d:40});
  st.push({t:'timed',kind:'calm',chip:'Retour au calme 4/4',name:'Respiration lente',sub:'Inspire 4 s, expire 6 s.',d:30});
- return st;}
+ st.trim=trim;return st;}
 const WARM=[
  {name:'Marche sur place',tip:'Balance les bras, respire tranquillement.',d:45,pose:'march'},
  {name:'Cercles de bras',tip:'Petits puis grands, vers l’avant puis vers l’arrière.',d:40,pose:'circles'},
@@ -1172,17 +1266,29 @@ const bigOn=()=>cycle===2?week>=2:week>=6;
 let week=Math.min(8,Math.max(1,+store.get('week',1)||1));
 const fmt=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60),r=s%60;return m+':'+String(r).padStart(2,'0')};
 const fmt2=s=>{s=Math.max(0,Math.floor(s));const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')};
-const BIG={pompes:1,dev:1,trx:1};
+const BIG={pompes:1,dev:1,trx:1,devsac:1,rowkb2:1};
 const rounds=()=>bigOn()?4:3;
 /* Ajustement automatique selon le ressenti (RPE) et le genou de la dernière séance */
 function adjFor(sid){if(sid==='G'||!SESS[sid])return 0;const all=store.get('hist',[]);
+ {const c=ci();if(c&&(c.knee>=2||c.sleep===0||c.energy===0))return -1;}
  const K=all.filter(x=>x.knee!=null);if(K.length&&K[K.length-1].knee>=4)return -1;
  const H=all.filter(x=>x.sid===sid&&x.rpe);if(!H.length)return 0;const l=H[H.length-1],p=H[H.length-2];
  if(l.rpe>=9)return -1;
  const e=sid==='V'?3:5;if(p&&l.rpe<=e&&p.rpe<=e&&(l.knee||0)<=1&&(p.knee||0)<=1)return 1;return 0;}
 const cfgS=sid=>{const c=Object.assign({},cfg(week));if(adjFor(sid)>0)c.hold+=5;return c;};
 const roundsS=sid=>Math.max(2,rounds()-(adjFor(sid)<0?1:0));
-function plan(sid){const c=cfg(week),b=bigOn()&&sid!=='J',a=adjFor(sid);return SESS[sid].list.filter(x=>effW()>=(x.from||1)).map(x=>{let sets=c.sets+(b&&BIG[x.id]?1:0),rest=EX[x.id].rest+(b&&BIG[x.id]?15:0);if(a<0){if(BIG[x.id]||sid==='J')sets=Math.max(2,sets-1);rest+=15;}return {id:x.id,from:cycle===2?1:(x.from||1),sets,rest};});}
+function planRaw(sid){const c=cfg(week),b=bigOn()&&sid!=='J',a=adjFor(sid),old=PROF.age>=55,seen={};
+ return SESS[sid].list.filter(x=>effW()>=(x.from||1)).map(x=>{const id=sid==='J'?x.id:subId(x.id);if(!id||seen[id])return null;seen[id]=1;
+  let sets=c.sets+(b&&BIG[id]?1:0),rest=EX[id].rest+(b&&BIG[id]?15:0)+(old?15:0);if(a<0){if(BIG[id]||sid==='J')sets=Math.max(2,sets-1);rest+=15;}return {id,from:cycle===2?1:(x.from||1),sets,rest};}).filter(Boolean);}
+function estPlan(sid,L){const c=cfgS(sid),S=SESS[sid];let s=(S.warm||WARM).reduce((a,b)=>a+b.d,0)+(S.cool||COOL).reduce((a,b)=>a+b.d,0);
+ L.forEach((it,i)=>{const e=EX[it.id],w=e.hold?(e.side?10+2*c.hold+5:5+c.hold):(e.side?80:40);s+=it.sets*w+(it.sets-1)*it.rest+(i<L.length-1?it.rest:0);});return s/60;}
+function plan(sid){const L=planRaw(sid),cap=capMin();L.trimmed=false;if(cap>=99)return L;let g=0;
+ while(estPlan(sid,L)>cap&&g++<60){
+  const c=L.slice().reverse().find(x=>!BIG[x.id]&&x.sets>2);if(c){c.sets--;continue;}
+  if(L.length>4){let k=-1;for(let i=L.length-1;i>=0;i--)if(!BIG[L[i].id]&&!EX[L[i].id].hold){k=i;break;}if(k<0)k=L.length-2;L.splice(k,1);continue;}
+  const d=L.slice().reverse().find(x=>x.sets>2);if(d){d.sets--;continue;}
+  if(L.some(x=>x.rest>30)){L.forEach(x=>x.rest=Math.max(30,x.rest-15));continue;}break;}
+ L.trimmed=g>0;return L;}
 const seriesTxt=sid=>bigOn()&&sid!=='J'?'3–4 séries':cfg(week).sets+' séries';
 const dose=(id,c)=>{const e=EX[id];if(e.hold)return c.hold+' s'+(e.side?' par côté':'');return e.reps[0]+'–'+e.reps[1]+(e.side?' / '+(e.sideLabel||'côté').toLowerCase():'')};
 const sideTxt=e=>e.sideLabel==='Jambe'?'Jambe gauche, puis jambe droite':e.sideLabel==='Bras'?'Bras gauche, puis bras droit':'Côté gauche, puis côté droit';
@@ -1191,7 +1297,7 @@ function defReps(id,set){const l=lastLog(id),e=EX[id];if(l&&l.v&&l.v[set-1]!=nul
 
 /* ---------- Volume de la semaine ---------- */
 const isMus=x=>x.sid==='A'||x.sid==='B'||x.sid==='X'||x.sid==='J';
-const volTarget=()=>cycle===2?240:week<=2?100:week<=4?150:week<=6?200:240;
+const volTarget=()=>{const v=cycle===2?240:week<=2?100:week<=4?150:week<=6?200:240;return Math.max(90,Math.round(v*(PROF.mus+(PROF.trainer?PROF.velo:0))/6/10)*10);};
 function weekMins(off){const w0=weekStart(new Date());w0.setDate(w0.getDate()-7*(off||0));const w1=new Date(w0);w1.setDate(w1.getDate()+7);
  const H=store.get('hist',[]).filter(x=>{const t=new Date(x.date);return t>=w0&&t<w1;});const m=f=>Math.round(H.filter(f).reduce((a,x)=>a+(x.dur||0),0)/60);
  return {mus:m(isMus),bike:m(x=>x.sid==='V'),core:m(x=>x.sid==='G'),n:H.length};}
@@ -1207,7 +1313,7 @@ function renderVol(){const v=weekMins(0),T=volTarget(),tot=v.mus+v.bike+v.core,e
 /* ---------- Construction des étapes ---------- */
 function build(sid){
  if(SESS[sid].bike){const b=bikeSteps();b.push({t:'done'});return b;}
- const S=SESS[sid],c=cfgS(sid),st=[],W=S.warm||WARM,K=S.cool||COOL;
+ const S=SESS[sid],c=cfgS(sid),st=[],W=(S.warm||WARM).map(w=>!PROF.bandes&&w.pose==='pull'?Object.assign({},w,{name:'Écartés bras tendus',tip:'Bras tendus devant toi, ouvre en serrant les omoplates, sans bande.'}):w),K=S.cool||COOL;
  W.forEach((w,i)=>st.push({t:'timed',kind:'calm',chip:'Échauffement '+(i+1)+'/'+W.length,name:w.name,sub:w.tip,d:w.d,pose:w.pose}));
  if(S.circuit){
   const n=S.circuit.length,RR=roundsS(sid);
@@ -1249,7 +1355,7 @@ function renderHome(){
  $('#rirRule').textContent='RIR '+c.rir;
  $('#weeks').innerHTML=Array.from({length:8},(_,i)=>`<button class="wk" aria-pressed="${i+1===week}" data-w="${i+1}" aria-label="Semaine ${i+1}">${i+1}</button>`).join('');
  const hist=store.get('hist',[]).filter(x=>x.sid==='A'||x.sid==='B');const todo=hist.length?(hist[hist.length-1].sid==='A'?'B':'A'):'A';
- $('#cards').innerHTML=['A','B','V','X','G','J'].map(id=>{
+ $('#cards').innerHTML=['A','B','V','X','G','J'].filter(id=>id!=='V'||PROF.trainer).map(id=>{
   if(id==='V'){const lk=!bike;return `<button class="scard v${lk?' lock':''}" data-s="V"><span class="letter">${lk?'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 12 17h-2M14 6h2.5"/></svg>'}</span><span style="min-width:0"><span class="eyebrow">Vélo · home trainer</span><h3>${lk?'À valider':'Cardio zone 2'}</h3><p>${lk?'À activer quand ton kiné a validé le vélo':'Le levier principal pour perdre du gras'}</p>${lk?'':`<span class="meta"><span><b class="num">${estimate('V')} min</b></span><span>${Z2[0]}–${Z2[1]} bpm</span><span>MyWhoosh</span></span>`}</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}
   if(id==='G'){const L=GLV[gRec()-1];return `<button class="scard g" data-s="G"><span class="letter">GA</span><span style="min-width:0"><span class="eyebrow">Gainage animé</span><h3>Gainage</h3><p>Positions en vidéo, décompte et voix</p><span class="meta"><span><b class="num">${Math.round(gDur(L)/60)} min</b></span><span>niveau ${L.n} conseillé</span><span>${L.ex.length} exercices</span></span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}
   const S=SESS[id];const n=S.circuit?S.circuit.length:plan(id).length;
@@ -1268,7 +1374,7 @@ function renderHome(){
  const Wt=store.get('weights',[]),lastW=Wt.length?new Date(Wt[Wt.length-1].d+'T12:00:00').getTime():0;
  $('#bkHint').hidden=!needBk;$('#wHint').hidden=needBk||!(Wt.length?Date.now()-lastW>7*864e5:nData>=1);
  {const Z=store.get('waist',[]),lz=Z.length?new Date(Z[Z.length-1].d+'T12:00:00').getTime():0;$('#mHint').hidden=needBk||!$('#wHint').hidden||!(Z.length?Date.now()-lz>30*864e5:Wt.length>=1);}
- renderToday();renderVol();renderHyd();renderBilan();renderAlerts();renderMSug();renderAccueil();
+ renderCheckin();renderToday();renderVol();renderHyd();renderBilan();renderAlerts();renderMSug();renderAccueil();
  const run=getRun();
  if(run){$('#resumeBar').hidden=false;$('#rsTitle').textContent='Reprendre '+SESS[run.sid].eye;$('#rsText').textContent='Séance interrompue · étape '+(run.i+1)+' sur '+build2(run).length;}else $('#resumeBar').hidden=true;
  const h=store.get('hist',[]);
@@ -1301,16 +1407,17 @@ function openDetail(sid){
  $('#dFocus').textContent=S.focus;
  if(S.bike){const p=bikeCfg(),B=bikeSteps(),z=B.filter(x=>/^Zone 2/.test(x.chip)).length,t=B.filter(x=>/^Tempo/.test(x.chip)).length;
   $('#dStats').innerHTML=[[estimate(sid)+' min','durée totale'],[Z2[0]+'–'+Z2[1],'bpm en zone 2'],['85–95','tr/min de cadence']].map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
-  {const ab=$('#dAdj');ab.hidden=!adj||!bike;ab.className='adjbox'+(adj<0?' down':'');ab.innerHTML=adj<0?'<b>Séance allégée</b>Dernier ressenti très dur ou genou à 4/10 ou plus : un bloc de moins et pas de tempo.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles : un bloc de 5 min en plus.':'';}
+  {const ab=$('#dAdj');ab.hidden=!adj||!bike;ab.className='adjbox'+(adj<0?' down':'');ab.innerHTML=adj<0?'<b>Séance allégée</b>'+(ciNote(sid)||'Dernier ressenti très dur ou genou à 4/10 ou plus.')+' Un bloc de moins et pas de tempo.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles : un bloc de 5 min en plus.':'';}
   const row=(cls,a,b,c)=>`<div class="brow ${cls}"><span style="min-width:0"><strong>${a}</strong><small>${b}</small></span><span class="dose num">${c}</span></div>`;
   $('#dList').innerHTML=`<div class="blockhead">Dans MyWhoosh</div>`+row('','« '+mwName()+' »','Dossier MyWorkout · la même séance, réglée en % de ta FTP'+(longDay()?' · sortie longue du samedi':''),'ERG')+'<div class="blockhead">Échauffement</div>'+row('','Pédalage très facile, puis un peu plus soutenu','Le matin, le genou est plus raide : 6 min pour l’éveiller','6 min')+
    '<div class="blockhead">Endurance</div>'+row('z','Zone 2',Z2[0]+' à '+Z2[1]+' bpm'+wt(.63,.66)+' · tu peux parler, pas chanter · RPE 4 à 5',z+' × 5 min')+
    (t?'<div class="blockhead">Tempo</div>'+row('t','Tempo + récupération',Z3[0]+' à '+Z3[1]+' bpm'+wt(.8)+', un cran de résistance · puis 2 min faciles',t+' × 3 min'):'')+
    '<div class="blockhead">Retour au calme</div>'+row('','Pédalage très facile, étirements mollets et ischios, respiration','Le cœur redescend','5 min');
+  capNote(bikeSteps().trim);
   show('detail');window.scrollTo(0,0);return;}
- const stats=S.circuit?[[estimate(sid)+' min','durée totale'],[roundsS(sid)+' tours','40 s / 20 s'],['4','exercices']]:[[estimate(sid)+' min','durée estimée'],[seriesTxt(sid).replace(' séries',''),'séries / exercice'],['RIR '+c.rir,'effort cible']];
+ const stats=S.circuit?[[estimate(sid)+' min','durée totale'],[roundsS(sid)+' tours','40 s / 20 s'],[S.circuit.length+'','exercices']]:[[estimate(sid)+' min','durée estimée'],[seriesTxt(sid).replace(' séries',''),'séries / exercice'],['RIR '+c.rir,'effort cible']];
  {const ab=$('#dAdj');ab.hidden=!adj||(sid==='J'&&!legs);ab.className='adjbox'+(adj<0?' down':'');
-  ab.innerHTML=adj<0?'<b>Séance allégée</b>Ton dernier ressenti était très dur, ou ton genou à 4/10 ou plus. '+(S.circuit?'Un tour de moins.':'Une série de moins sur les gros exercices et 15 s de repos en plus.')+' Elle redevient normale dès que la séance se passe bien.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles, genou calme. '+(S.circuit?'Prends la version « plus dur » des tutos.':'+5 s sur le gainage, et prends la version « plus dur » des tutos dès que tu atteins le haut de la fourchette.'):'';}
+  ab.innerHTML=adj<0?'<b>Séance allégée</b>'+(ciNote(sid)||'Ton dernier ressenti était très dur, ou ton genou à 4/10 ou plus.')+' '+(S.circuit?'Un tour de moins.':'Une série de moins sur les gros exercices et 15 s de repos en plus.')+' Elle redevient normale dès que la séance se passe bien.':adj>0?'<b>Un cran au-dessus</b>Tes deux dernières séances étaient faciles, genou calme. '+(S.circuit?'Prends la version « plus dur » des tutos.':'+5 s sur le gainage, et prends la version « plus dur » des tutos dès que tu atteins le haut de la fourchette.'):'';}
  $('#dStats').innerHTML=stats.map(s=>`<div class="dstat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join('');
  const warm=`<div class="blockhead">Échauffement · ${fmt((S.warm||WARM).reduce((a,b)=>a+b.d,0))}</div>`;
  const items=S.circuit?S.circuit.map(id=>({id,from:1})):plan(sid);
@@ -1319,8 +1426,15 @@ function openDetail(sid){
   return `<button class="exrow" data-ex="${id}"><span class="n">${i+1}</span><span style="min-width:0"><strong>${e.name}${nw}</strong><small>${e.gear}</small></span><span class="dose num">${d}<em>${rest}</em></span></button>`}).join('');
  const cool=`<div class="blockhead">${S.cool?'Retour au calme':'Étirements'} · ${fmt((S.cool||COOL).reduce((a,b)=>a+b.d,0))}</div>`;
  $('#dList').innerHTML=warm+(S.circuit?`<div class="blockhead">Circuit × ${roundsS(sid)}</div>`:'<div class="blockhead">Exercices</div>')+list+cool;
+ capNote(!S.circuit&&items.trimmed);
  show('detail');window.scrollTo(0,0);
 }
+function capNote(on,extra){let n=$('#dCap');if(!n){n=document.createElement('p');n.id='dCap';n.className='hint';$('#dAdj').after(n);}
+ const t=ciTime()&&ciTime()<(PROF.dmax>=60?99:PROF.dmax)?'au temps que tu as aujourd’hui':'à ta durée max';const a=[];
+ if(on)a.push('Adaptée '+t+' ('+capMin()+' min) : moins de séries ou d’exercices.');if(extra)a.push(extra);
+ n.hidden=!a.length;n.textContent=a.join(' ');}
+function ciNote(sid){const c=ci();if(!c)return '';if(c.knee>=2)return 'Genou '+CIKL[c.knee]+' ce matin'+(sid==='V'||sid==='J'?' : mieux vaut t’abstenir aujourd’hui.':'.');
+ if(c.sleep===0||c.energy===0)return 'Point du jour : '+(c.sleep===0&&c.energy===0?'mal dormi et énergie basse':c.sleep===0?'mal dormi':'énergie basse')+'.';return '';}
 $('#dList').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)openTuto(b.dataset.ex);});
 $('#backBtn').addEventListener('click',()=>show('home'));
 $('#startBtn').addEventListener('click',()=>startSession(curS));
@@ -2531,27 +2645,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-feel] .sca
 
 /* ---------- Séance du jour ---------- */
 function sportDays(){const out={},st=new Date(2026,10,16);
- for(let w=1;w<=8;w++)(w<=2?[0,3]:[0,2,4]).forEach(d=>{const x=new Date(st);x.setDate(x.getDate()+7*(w-1)+d);if((x.getMonth()===11&&x.getDate()===25)||(x.getMonth()===0&&x.getDate()===1))x.setDate(x.getDate()+1);out[dayStr(x)]=w;});
+ for(let w=1;w<=8;w++)musDays(w).forEach(d=>{const x=new Date(st);x.setDate(x.getDate()+7*(w-1)+d);if((x.getMonth()===11&&x.getDate()===25)||(x.getMonth()===0&&x.getDate()===1))x.setDate(x.getDate()+1);out[dayStr(x)]=w;});
  return out;}
+function musDays(w){const n=cycle===1&&w<=2?Math.min(2,PROF.mus):PROF.mus;return n<=2?[0,3]:n===3?[0,2,4]:[0,1,3,4];}
+function velDays(){if(!PROF.trainer)return [];const M=musDays(9);return [1,3,5,6,2,4,0].filter(d=>!M.includes(d)).slice(0,PROF.velo).sort();}
+const DJ=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+function nextVel(dow){const V=velDays();if(!V.length)return '';const n=V.find(d=>d>dow);return DJ[n!=null?n:V[0]];}
+function dayKind(){const now=new Date(),ds=dayStr(now),dow=(now.getDay()+6)%7,SD=sportDays(),ks=Object.keys(SD).sort(),inCal=cycle===1&&ds>=ks[0]&&ds<=ks[ks.length-1];
+ const sport=inCal?!!SD[ds]:musDays(9).includes(dow);return {sport,bike:!sport&&velDays().includes(dow)};}
 function nextAB(){const h=store.get('hist',[]).filter(x=>x.sid==='A'||x.sid==='B');return h.length?(h[h.length-1].sid==='A'?'B':'A'):'A';}
 const ICO={play:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',ok:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>',x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
 function renderToday(){
  const now=new Date(),ds=dayStr(now),dow=(now.getDay()+6)%7,H=store.get('hist',[]),M=store.get('medit',[]);
  const same=x=>dayStr(new Date(x.date))===ds,sT=H.filter(x=>same(x)&&isMus(x)),gT=H.filter(x=>same(x)&&x.sid==='G'),mT=M.filter(same);
  const SD=sportDays(),ks=Object.keys(SD).sort(),inCal=cycle===1&&ds>=ks[0]&&ds<=ks[ks.length-1];
- const sportDay=inCal?!!SD[ds]:(dow===0||dow===2||dow===4),medDay=dow===1||dow===3,bikeDay=!sportDay&&(dow===1||dow===3||dow===5),vT=H.filter(x=>same(x)&&x.sid==='V');
+ const sportDay=inCal?!!SD[ds]:musDays(9).includes(dow),medDay=dow===1||dow===3,bikeDay=!sportDay&&velDays().includes(dow),vT=H.filter(x=>same(x)&&x.sid==='V'),C=ci();
  const card=(cls,tag,eye,h3,p,ico,attr)=>`<${tag} class="today ${cls}"${attr||''}><span style="min-width:0"><span class="eyebrow">${eye}</span><h3>${h3}</h3><p>${p}</p></span><span class="go">${ico}</span></${tag}>`;
  let h='';
  if(sT.length){const l=sT[sT.length-1],S=SESS[l.sid]||SESS.A,i=H.lastIndexOf(l);
   h=card('ok','div','Aujourd’hui · fait',S.eye+' · '+S.title,durTxt(l.dur)+(l.rpe?' · RPE '+l.rpe:'')+(l.knee!=null?' · genou '+l.knee+'/10':'')+'. '+(gT.length?'Gainage fait aussi. ':'')+(medDay&&!mT.length?'Méditation ce soir à 21 h.':'Bravo, récupère bien.'),ICO.ok);
   if(!l.rpe)h+=`<div class="todayx"><button data-today="L" data-i="${i}">Noter mon ressenti (RPE, genou)</button></div>`;
+ }else if((sportDay||bikeDay)&&!vT.length&&C&&C.knee>=3){
+  h=card('rest','button','Aujourd’hui · genou douloureux','Repos','Pas de séance aujourd’hui : laisse le genou se calmer. '+(kneeRun()>=2?'Ça fait plusieurs jours : appelle ton kiné.':'Si ça dure 2 à 3 jours, appelle ton kiné.')+' Touche pour voir ton rapport.',ICO.play,' data-today="K"')+
+   `<div class="todayx"><button data-today="M">Une méditation à la place</button></div>`;
+ }else if(bikeDay&&!vT.length&&C&&C.knee>=2){const L=GLV[0];
+  h=card('rest','button','Aujourd’hui · genou gênant','Gainage doux au lieu du vélo','Pas de pédalage aujourd’hui. Gainage niveau 1 · '+Math.round(gDur(L)/60)+' min, sans charge sur le genou.',ICO.play,' data-today="G"');
+ }else if(sportDay&&C&&(C.time===15||(C.sleep===0&&C.energy===0))){
+  h=card('','button','Aujourd’hui · '+MOMT[PROF.momMus]+' · version courte','Express · Circuit',estimate('X')+' min · '+(C.time===15?'tu as peu de temps':'nuit courte et énergie basse')+' : le circuit suffit aujourd’hui.',ICO.play,' data-today="X"')+
+   `<div class="todayx"><button data-today="${nextAB()}">Faire quand même ${SESS[nextAB()].eye} · ${estimate(nextAB())} min</button></div>`;
  }else if(sportDay){const id=nextAB(),S=SESS[id],a=adjFor(id);
-  h=card('','button','Aujourd’hui · 18h30',S.eye+' · '+S.title,estimate(id)+' min · semaine '+week+(a<0?' · version allégée':a>0?' · un cran au-dessus':'')+(gT.length?' · gainage déjà fait':''),ICO.play,` data-today="${id}"`)+
+  h=card('','button','Aujourd’hui · '+MOMT[PROF.momMus],S.eye+' · '+S.title,estimate(id)+' min · semaine '+week+(a<0?' · version allégée':a>0?' · un cran au-dessus':'')+(gT.length?' · gainage déjà fait':''),ICO.play,` data-today="${id}"`)+
    `<div class="todayx"><button data-today="X">Pas le temps ? Express · ${estimate('X')} min</button></div>`;
  }else if(bikeDay){
   if(vT.length){const l=vT[vT.length-1],i=H.lastIndexOf(l);h=card('ok','div','Aujourd’hui · fait','Vélo',durTxt(l.dur)+(l.hr?' · '+l.hr+' bpm':'')+(l.kcal?' · '+l.kcal+' kcal':'')+'. '+(medDay&&!mT.length?'Méditation ce soir à 21 h.':'Bravo.'),ICO.ok);if(!l.rpe)h+=`<div class="todayx"><button data-today="L" data-i="${i}">Noter mon ressenti (RPE, genou)</button></div>`;}
-  else if(bike&&now.getHours()>=12){const nd=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow===5?1:dow===3?5:3];h=card('rest','button','Aujourd’hui · prévu ce matin','Vélo pas fait ?','Pas de rattrapage ce soir : garde ton énergie. Prochaine séance '+nd+' matin. Si tu as quand même envie, touche pour la lancer.',ICO.play,' data-today="V"');}
-  else if(bike)h=card('','button',longDay()?'Ce matin · sortie longue':'Ce matin · avant le travail','Vélo · zone 2',estimate('V')+' min · MyWhoosh « '+mwName().replace(/ - .*/,'')+' » · '+Z2[0]+' à '+Z2[1]+' bpm'+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
+  else if(bike&&PROF.momVelo==='matin'&&now.getHours()>=12){const nd=nextVel(dow);h=card('rest','button','Aujourd’hui · prévu ce matin','Vélo pas fait ?','Pas de rattrapage ce soir : garde ton énergie. Prochaine séance '+nd+' matin. Si tu as quand même envie, touche pour la lancer.',ICO.play,' data-today="V"');}
+  else if(bike)h=card('','button',(PROF.momVelo==='matin'?'Ce matin':PROF.momVelo==='midi'?'Ce midi':'Ce soir')+(longDay()?' · sortie longue':PROF.momVelo==='matin'?' · avant le travail':''),'Vélo · zone 2',estimate('V')+' min · MyWhoosh « '+mwName().replace(/ - .*/,'')+' » · '+Z2[0]+' à '+Z2[1]+' bpm'+(adjFor('V')<0?' · version allégée':'')+(medDay?' · méditation à 21 h':''),ICO.play,' data-today="V"');
   else h=card('rest','button','Aujourd’hui · cardio','Vélo à valider','Demande à ton kiné si tu peux pédaler. En attendant : gainage ou Express.'+(medDay?' Méditation à 21 h.':''),ICO.play,' data-today="V"');
  }else if(medDay){
   h=mT.length?card('ok','div','Aujourd’hui · fait','Méditation',Math.round(mT[mT.length-1].dur/60)+' min. Bonne soirée.',ICO.ok):card('med','button','Aujourd’hui · 21h','Méditation','Pas de sport aujourd’hui : ta séance du soir, en 8, 15 ou 25 min.',ICO.play,' data-today="M"');
@@ -2560,7 +2688,7 @@ function renderToday(){
  }
  $('#today').innerHTML=h;}
 $('#today').addEventListener('click',e=>{const b=e.target.closest('[data-today]');if(!b)return;const k=b.dataset.today;
- if(k==='M'){show('medit');window.scrollTo(0,0);}else if(k==='G')openCore();else if(k==='L')openLog(null,+b.dataset.i);else openDetail(k);});
+ if(k==='M'){show('medit');window.scrollTo(0,0);}else if(k==='K')openKine();else if(k==='G')openCore();else if(k==='L')openLog(null,+b.dataset.i);else openDetail(k);});
 
 /* ---------- Bilan de la semaine ---------- */
 function renderBilan(){
@@ -2655,6 +2783,7 @@ let kPer=28;
 function openKine(){renderKine();show('kine');window.scrollTo(0,0);}
 function kData(){const from=kPer?Date.now()-kPer*864e5:0;return {H:store.get('hist',[]).filter(x=>new Date(x.date).getTime()>=from),M:store.get('medit',[]).filter(x=>new Date(x.date).getTime()>=from)};}
 const exNames=sid=>plan(sid).map(x=>EX[x.id].name);
+function ciPer(){const K=store.get('ciHist',{}),from=kPer?dayStr(new Date(Date.now()-kPer*864e5)):'';return Object.keys(K).sort().filter(d=>d>=from).map(d=>({d,v:K[d]}));}
 function renderKine(){
  const {H}=kData(),sp=H.filter(isMus),G=H.filter(x=>x.sid==='G'),R=H.filter(x=>x.rpe),K=H.filter(x=>x.knee!=null);
  document.querySelectorAll('#kPer button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===kPer)));
@@ -2665,12 +2794,13 @@ function renderKine(){
   kk+=`<p>Notée de 0 à 10 après chaque séance. Moyenne <b>${fmtN(avg,1)}/10</b>, maximum <b>${mx}/10</b>${hi?`, <b>${hi} séance${hi>1?'s':''} à 4/10 ou plus</b>`:', jamais 4/10 ou plus'}. Dernière : ${K[K.length-1].knee}/10 le ${dshort(K[K.length-1].date)}.</p>`+(K.length>1?chartLine(K.slice(-20).map(x=>({lab:dshort(x.date),v:x.knee})),{col:'var(--stop)',aria:'Douleur au genou après chaque séance, de 0 à 10'}):'');}
  else kk+='<p>Pas encore de douleur notée sur cette période. Elle se note à la fin de chaque séance, avec l’effort ressenti.</p>';
  if(R.length)kk+=`<p>Effort ressenti moyen : <b>RPE ${fmtN(R.reduce((a,x)=>a+x.rpe,0)/R.length,1)}/10</b> sur ${R.length} séance${R.length>1?'s':''}.</p>`;
+ {const Q=ciPer();if(Q.length){const hi=Q.filter(x=>x.v>=2).length;kk+=`<p>Genou au réveil (point du jour) : noté ${Q.length} jour${Q.length>1?'s':''}, <b>${hi} jour${hi>1?'s':''} gênant ou douloureux</b>${Q.length?'. Dernier : '+CIKL[Q[Q.length-1].v]+' le '+dshort(Q[Q.length-1].d+'T12:00:00'):''}.</p>`;}}
  $('#kKnee').innerHTML=kk.replace(/\.\.</g,'.<');
  const rows=H.slice().reverse().slice(0,20).map(x=>{const S=SESS[x.sid]||SESS.A;return `<div class="krow"><span>${dshort(x.date)}</span><span>${x.sid==='G'?'Gainage niv. '+(x.lvl||'?'):S.eye}</span><span>${Math.round((x.dur||0)/60)} min</span><span>${x.rpe||'—'}</span><span class="${x.knee>=4?'bad':''}">${x.knee!=null?x.knee+'/10':'—'}</span></div>`;}).join('');
  $('#kList').innerHTML='<h3>Séances</h3>'+(rows?'<div><div class="krow h"><span>Date</span><span>Séance</span><span>Durée</span><span>RPE</span><span>Genou</span></div>'+rows+'</div>':'<p>Aucune séance sur cette période.</p>');
  const T=store.get('tests',[]),W=store.get('weights',[]),ld=store.get('legsDate',null);
  $('#kInfo').innerHTML=`<h3>Programme suivi</h3>
- <p>Cycle ${cycle}, semaine ${week} sur 8. Renforcement du haut du corps à la maison (kettlebell 12 kg, TRX, mini-bandes), assis, debout pieds parallèles ou en appui sur une table. Séances de 20 à 45 min.</p>
+ <p>Cycle ${cycle}, semaine ${week} sur 8. Renforcement du haut du corps à la maison (${gearTxt()}), assis, debout pieds parallèles ou en appui sur une table. Séances de 20 à 45 min.</p>
  <p><b>Précautions genou :</b> aucun appui à genoux, pas de sauts, fentes, squats ni pivots. Les positions au sol se font sur le lit, en s’installant assis. Arrêt prévu si douleur au-dessus de 3/10 ou genou qui se dérobe.</p>
  <p><b>Séance A :</b> ${exNames('A').join(', ')}.</p><p><b>Séance B :</b> ${exNames('B').join(', ')}.</p>
  <p><b>Vélo d’appartement</b> (home trainer, zone 2, cadence 85 à 95, résistance légère) : ${bike?'activé'+(store.get('bikeDate',null)?' le '+new Date(store.get('bikeDate')).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):''):'pas encore commencé, en attente de ton accord'}.</p>
@@ -2681,6 +2811,7 @@ function renderKine(){
 function kText(){const {H}=kData(),K=H.filter(x=>x.knee!=null),L=['Rapport Sport · genou — '+$('#kSub').textContent,''];
  L.push('Séances : '+H.filter(isMus).length+' muscu, '+H.filter(x=>x.sid==='V').length+' vélo, '+H.filter(x=>x.sid==='G').length+' gainage, '+Math.round(H.reduce((a,x)=>a+(x.dur||0),0)/60)+' min.');
  if(K.length)L.push('Genou (0-10) : moyenne '+fmtN(K.reduce((a,x)=>a+x.knee,0)/K.length,1)+', max '+Math.max(...K.map(x=>x.knee))+'.');
+ {const Q=ciPer();if(Q.length)L.push('Genou au réveil : '+Q.length+' jours notés, '+Q.filter(x=>x.v>=2).length+' gênants ou douloureux. '+Q.slice(-10).map(x=>dshort(x.d+'T12:00:00')+' '+CIKL[x.v]).join(', ')+'.');}
  L.push('','Date · séance · durée · RPE · genou');
  H.slice().reverse().slice(0,20).forEach(x=>L.push(dshort(x.date)+' · '+(x.sid==='G'?'Gainage niv. '+(x.lvl||'?'):SESS[x.sid].eye)+' · '+Math.round((x.dur||0)/60)+' min · '+(x.rpe||'—')+' · '+(x.knee!=null?x.knee+'/10':'—')));
  L.push('','Programme : cycle '+cycle+', semaine '+week+'/8, haut du corps sans appui sur le genou.','A : '+exNames('A').join(', '),'B : '+exNames('B').join(', '),'Vélo d’appartement : '+(bike?'activé':'en attente de ton accord'),'Bloc jambes : '+(legs?'activé':'verrouillé, en attente de ton accord'));
@@ -2696,7 +2827,9 @@ $('#kShare').addEventListener('click',async()=>{const t=kText();
 /* ---------- Hydratation ---------- */
 function waterGoal(){const ds=dayStr(new Date()),H=store.get('hist',[]).filter(x=>dayStr(new Date(x.date))===ds);
  const mins=H.reduce((a,x)=>a+(x.dur||0),0)/60,bk=H.some(x=>x.sid==='V');
- return {ml:2000+(mins>=15?500:0)+(bk?250:0),why:bk?'vélo aujourd’hui':mins>=15?'séance aujourd’hui':''};}
+ return {ml:wBase()+(mins>=15?500:0)+(bk?250:0),why:bk?'vélo aujourd’hui':mins>=15?'séance aujourd’hui':''};}
+function curKg(){const W=store.get('weights',[]);return W.length?W[W.length-1].kg:+PROF.poids||95;}
+function wBase(){return Math.max(1500,Math.min(3000,Math.round(curKg()*(PROF.sexe==='f'?22:24)/250)*250));}
 const waterDay=d=>(store.get('water',{})[d||dayStr(new Date())]||0);
 function addWater(ml){const W=store.get('water',{}),d=dayStr(new Date());W[d]=Math.max(0,Math.min(6000,(W[d]||0)+ml));
  const ks=Object.keys(W).sort();while(ks.length>60)delete W[ks.shift()];store.set('water',W);renderHyd();try{renderAccueil();}catch(e){}}
@@ -2714,8 +2847,8 @@ $('#dnWater').addEventListener('click',()=>{addWater(500);$('#dnWater').textCont
 function renderHWeek(){const W=store.get('water',{}),t=new Date(),cols=[];let sum=0,nd=0;
  for(let i=6;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);const k=dayStr(d),v=W[k]||0;if(v){sum+=v;nd++;}cols.push({v,l:['D','L','M','M','J','V','S'][d.getDay()]});}
  const mx=Math.max(3000,...cols.map(c=>c.v));
- $('#hWeek').innerHTML=`<p>${nd?'Moyenne : <b>'+L1(Math.round(sum/nd/50)*50)+' L</b> par jour noté, sur les 7 derniers jours.':'Note tes verres sur l’accueil : ta semaine s’affichera ici.'} Repère : 2 L de boissons par jour, 2,5 à 2,75 L les jours de sport.</p>
- <div class="hweek">${cols.map(c=>`<span><i class="${c.v<2000?'low':''}" style="height:${Math.round(c.v/mx*70)}px"></i>${c.l}</span>`).join('')}</div>`;}
+ $('#hWeek').innerHTML=`<p>${nd?'Moyenne : <b>'+L1(Math.round(sum/nd/50)*50)+' L</b> par jour noté, sur les 7 derniers jours.':'Note tes verres sur l’accueil : ta semaine s’affichera ici.'} Repère pour toi : ${L1(wBase())} L de boissons par jour, ${L1(wBase()+500)} à ${L1(wBase()+750)} L les jours de sport.</p>
+ <div class="hweek">${cols.map(c=>`<span><i class="${c.v<wBase()?'low':''}" style="height:${Math.round(c.v/mx*70)}px"></i>${c.l}</span>`).join('')}</div>`;}
 
 /* ---------- Repas ---------- */
 const FOOD={"skyr":["Skyr nature",60,10.5,"Frais","g",0],"fb":["Fromage blanc 0 %",47,7.5,"Frais","g",0],"cottage":["Cottage cheese",98,11,"Frais","g",0],"yaourt":["Yaourt nature",58,4.2,"Frais","pc",125],"oeuf":["Œufs",145,12.5,"Frais","pc",60],"lait":["Lait demi-écrémé",46,3.3,"Frais","ml",0],"jambon":["Jambon blanc",115,21,"Frais","tr",40],"dinde":["Blanc de dinde en tranches",105,22,"Frais","tr",30],"saumonf":["Saumon fumé",180,22,"Frais","g",0],"feta":["Feta",260,15,"Frais","g",0],"emmental":["Emmental râpé",380,28,"Frais","g",0],"ffrais":["Fromage frais léger",140,8,"Frais","g",0],"poulet":["Blanc de poulet",110,23,"Viandes et poissons","g",0],"steak":["Steak haché 5 %",125,21,"Viandes et poissons","pc",125],"saumon":["Pavé de saumon",200,20,"Viandes et poissons","pc",110],"pain":["Pain complet",245,9,"Boulangerie","g",0],"tortilla":["Tortillas complètes",305,9,"Épicerie","pc",60],"avoine":["Flocons d’avoine",370,13,"Épicerie","g",0],"muesli":["Muesli sans sucres ajoutés",360,10,"Épicerie","g",0],"riz":["Riz basmati",355,8,"Épicerie","g",0],"pates":["Pâtes complètes",350,13,"Épicerie","g",0],"quinoa":["Quinoa",370,14,"Épicerie","g",0],"semoule":["Semoule complète",350,12,"Épicerie","g",0],"nouilles":["Nouilles de riz",360,6,"Épicerie","g",0],"lentilles":["Lentilles cuites (sachet ou bocal)",115,9,"Épicerie","g",0],"poischiche":["Pois chiches cuits",140,7.5,"Épicerie","g",0],"hrouge":["Haricots rouges cuits",110,8,"Épicerie","g",0],"thon":["Thon au naturel",110,25,"Épicerie","bt",100],"sardines":["Sardines à l’huile",210,24,"Épicerie","bt",100],"tconc":["Tomates concassées",25,1.2,"Épicerie","g",0],"velo":["Velouté de légumes (brique)",35,0.8,"Épicerie","ml",0],"huile":["Huile d’olive",900,0,"Épicerie","cc",5],"noix":["Cerneaux de noix",680,15,"Épicerie","g",0],"amandes":["Amandes",600,21,"Épicerie","g",0],"tomate":["Tomates",18,0.9,"Fruits et légumes","pc",120],"tcerise":["Tomates cerises",20,1,"Fruits et légumes","g",0],"concombre":["Concombre",12,0.6,"Fruits et légumes","g",0],"salade":["Salade en sachet",15,1.3,"Fruits et légumes","g",0],"avocat":["Avocat",160,2,"Fruits et légumes","pc",140],"champi":["Champignons émincés",20,3,"Fruits et légumes","g",0],"courgette":["Courgettes",17,1.2,"Fruits et légumes","g",0],"pdt":["Pommes de terre",80,2,"Fruits et légumes","g",0],"pdouce":["Patates douces",86,1.6,"Fruits et légumes","g",0],"poivron":["Poivrons",26,1,"Fruits et légumes","pc",150],"banane":["Bananes",90,1.2,"Fruits et légumes","pc",120],"pomme":["Pommes",52,0.3,"Fruits et légumes","pc",150],"oignon":["Oignon rouge",40,1,"Fruits et légumes","pc",80],"frouges":["Fruits rouges surgelés",45,1,"Surgelés","g",0],"brocoli":["Brocolis surgelés",30,3,"Surgelés","g",0],"hverts":["Haricots verts surgelés",30,2,"Surgelés","g",0],"wok":["Légumes pour wok surgelés",35,2,"Surgelés","g",0],"crevettes":["Crevettes cuites décortiquées",95,21,"Surgelés","g",0],"cabillaud":["Dos de cabillaud surgelé",80,18,"Surgelés","pc",125]};
@@ -2723,22 +2856,30 @@ const MEALS={"p1":{"t":"pdj","n":"Skyr, avoine et fruits rouges","min":3,"ing":[
 const WEEKM=[["p1","d7","n8","c1"],["p5","d7","n4","c2"],["p4","d2","n5","c3"],["p5","d5","n2","c4"],["p3","d3","n5","c1"],["p2","d6","n3","c5"],["p5","d1","n7","c2"]];
 const SLOTS=['pdj','dej','din','col'],SLOTN={pdj:'Petit-déjeuner',dej:'Déjeuner',din:'Dîner',col:'Collation'};
 const RAYONS=['Fruits et légumes','Frais','Viandes et poissons','Boulangerie','Épicerie','Surgelés'];
+const STARCH={pain:1,riz:1,pates:1,quinoa:1,semoule:1,nouilles:1,avoine:1,muesli:1,pdt:1,pdouce:1};
+function kcalTarget(){const kg=curKg(),cm=+PROF.taille||178,a=+PROF.age||47,bmr=10*kg+6.25*cm-5*a+(PROF.sexe==='f'?-161:5),tdee=bmr*1.45;
+ return Math.round(Math.max(PROF.sexe==='f'?1400:1600,Math.max(tdee*.75,tdee-600))/10)*10;}
+let kfC=null;
+function kf(){const key=[curKg(),PROF.taille,PROF.age,PROF.sexe].join();if(kfC&&kfC.k===key)return kfC.f;let k=0,st=0;
+ WEEKM.forEach(d=>d.forEach(id=>MEALS[id].ing.forEach(([f,q])=>{const g=FOOD[f][5]?q*FOOD[f][5]:q,c=FOOD[f][1]*g/100;k+=c;if(STARCH[f])st+=c;})));k/=7;st/=7;
+ const f=st?Math.max(.6,Math.min(1.6,1+(kcalTarget()-k)/st)):1;kfC={k:key,f:Math.round(f*20)/20};return kfC.f;}
+const qS=(f,q)=>STARCH[f]?Math.round(q*kf()/5)*5||q:q;
 const gOf=(f,q)=>FOOD[f][5]?q*FOOD[f][5]:q;
-function mTot(id){let k=0,p=0;MEALS[id].ing.forEach(([f,q])=>{const g=gOf(f,q);k+=FOOD[f][1]*g/100;p+=FOOD[f][2]*g/100;});return {k:Math.round(k),p:Math.round(p)};}
+function mTot(id){let k=0,p=0;MEALS[id].ing.forEach(([f,q])=>{const g=gOf(f,qS(f,q));k+=FOOD[f][1]*g/100;p+=FOOD[f][2]*g/100;});return {k:Math.round(k),p:Math.round(p)};}
 const wKey=off=>{const x=weekStart(new Date());x.setDate(x.getDate()+7*(off||0));return dayStr(x);};
 let rWeek=0;
 function mealAt(d,slot,off){const o=(store.get('mswap',{})[wKey(off)]||{})[d+'-'+slot];return o&&MEALS[o]?o:WEEKM[d][SLOTS.indexOf(slot)];}
 const dateOf=(d,off)=>{const x=weekStart(new Date());x.setDate(x.getDate()+d+7*(off||0));return dayStr(x);};
 const eatOf=ds=>(store.get('eat',{})[ds]||{});
 function protToday(){const d=(new Date().getDay()+6)%7,E=eatOf(dayStr(new Date()));let plan=0,eat=0;SLOTS.forEach(sl=>{const p=mTot(mealAt(d,sl)).p;plan+=p;if(E[sl])eat+=p;});return {plan,eat};}
-const bikeOn=d=>d===1||d===3||d===5;
+const bikeOn=d=>velDays().includes(d);
 function qty(f,q){const u=FOOD[f][4];if(u==='pc')return (q===0.5?'½':fmtN(q,q%1?1:0))+(f==='oeuf'?' œuf'+(q>1?'s':''):'');if(u==='tr')return q+' tranche'+(q>1?'s':'');if(u==='bt')return q+' boîte'+(q>1?'s':'');if(u==='cc')return q+' c. à café';if(u==='ml')return q+' ml';return q+' g';}
 let rDay=null;
 function renderRepas(){
  const today=(new Date().getDay()+6)%7;if(rDay==null)rDay=today;
  document.querySelectorAll('#rWk button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===rWeek)));
  let sk=0,sp=0;for(let d=0;d<7;d++)SLOTS.forEach(sl=>{const t=mTot(mealAt(d,sl,rWeek));sk+=t.k;sp+=t.p;});
- $('#rSub').textContent='15 min de préparation au plus, le four fait le reste · environ '+fmtN(Math.round(sk/7/50)*50,0)+' kcal et '+Math.round(sp/7)+' g de protéines par jour en moyenne.';
+ $('#rSub').textContent='15 min de préparation au plus, le four fait le reste · environ '+fmtN(Math.round(sk/7/50)*50,0)+' kcal et '+Math.round(sp/7)+' g de protéines par jour en moyenne'+(kf()!==1?', féculents ajustés à ton profil ('+(kf()>1?'+':'−')+Math.round(Math.abs(kf()-1)*100)+' %).':'.');
  $('#rDays').innerHTML=['L','M','M','J','V','S','D'].map((l,i)=>`<button class="wk${i===today&&!rWeek?' today':''}" aria-pressed="${i===rDay}" data-d="${i}" aria-label="${['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][i]}">${l}</button>`).join('');
  const ds=dateOf(rDay,rWeek),E=eatOf(ds),fut=ds>dayStr(new Date());let k=0,p=0,pe=0;
  const rows=SLOTS.map(sl=>{const id=mealAt(rDay,sl,rWeek),m=MEALS[id],t=mTot(id);k+=t.k;p+=t.p;if(E[sl])pe+=t.p;
@@ -2762,10 +2903,10 @@ function openMeal(id){lastFocus=document.activeElement;const m=MEALS[id],t=mTot(
  $('#sheetIn').innerHTML=`<div class="grab"></div>
  <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">${SLOTN[m.t]} · ${m.min} min</span><h2 id="tTitle">${m.n}</h2></div><button class="icon" id="tClose" aria-label="Fermer">${ICO.x}</button></div>
  <div class="mus"><span>${t.k} kcal</span><span>${t.p} g de protéines</span>${m.tag?'<span style="background:var(--surface-2);color:var(--fg)">'+m.tag+'</span>':''}</div>
- <div class="blk"><h4>Ingrédients · 1 personne</h4><ul class="ilist">${m.ing.map(([f,q])=>`<li><span>${FOOD[f][0]}</span><b>${qty(f,q)}</b></li>`).join('')}</ul></div>
+ <div class="blk"><h4>Ingrédients · 1 personne</h4><ul class="ilist">${m.ing.map(([f,q])=>`<li><span>${FOOD[f][0]}</span><b>${qty(f,qS(f,q))}</b></li>`).join('')}</ul></div>
  ${m.st.length?`<div class="blk"><h4>Préparation</h4><ol>${m.st.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>`:''}`;
  $('#scrim').hidden=false;$('#sheet').hidden=false;document.documentElement.style.overflow='hidden';$('#sheet').scrollTop=0;$('#tClose').addEventListener('click',closeTuto);$('#tClose').focus();}
-function shopList(off){const T={};for(let d=0;d<7;d++)SLOTS.forEach(sl=>MEALS[mealAt(d,sl,off)].ing.forEach(([f,q])=>{T[f]=(T[f]||0)+q;}));
+function shopList(off){const T={};for(let d=0;d<7;d++)SLOTS.forEach(sl=>MEALS[mealAt(d,sl,off)].ing.forEach(([f,q])=>{T[f]=(T[f]||0)+qS(f,q);}));
  const fmtQ=(f,q)=>{const u=FOOD[f][4];if(u==='g'){const g=Math.ceil(q/50)*50;return g>=1000?fmtN(g/1000,g%1000?1:0)+' kg':g+' g';}if(u==='ml'){const l=Math.ceil(q/250)*250;return fmtN(l/1000,l%1000?2:0)+' L';}if(u==='pc')return f==='oeuf'?Math.ceil(q)+' œufs':Math.ceil(q)+'';if(u==='tr')return Math.ceil(q)+' tranches';if(u==='bt')return Math.ceil(q)+' boîte'+(q>1?'s':'');return '';};
  return RAYONS.map(r=>({r,items:Object.keys(T).filter(f=>FOOD[f][3]===r&&FOOD[f][4]!=='cc').map(f=>({f,n:FOOD[f][0],q:fmtQ(f,T[f])}))})).filter(x=>x.items.length);}
 $('#rShopBtn').addEventListener('click',()=>{lastFocus=document.activeElement;openShop(rWeek||((new Date().getDay()+6)%7>=4?1:0));});
@@ -2824,7 +2965,83 @@ $('#v-accueil').addEventListener('click',e=>{const b=e.target.closest('[data-go]
  else if(k==='repas'){show('repas');window.scrollTo(0,0);}else if(k==='medit'){show('medit');window.scrollTo(0,0);}
  else if(k==='msug'){const kk=b.dataset.k,key=/^\d$/.test(kk)?+kk:kk;show('medit');window.scrollTo(0,0);mStart(key,8);}
  else if(k==='poids')goCard('#wCard');else if(k==='serie')goCard('#stCard');});
-$('#aGuides').addEventListener('click',()=>{show('guides');window.scrollTo(0,0);});
+$('#aGuides').addEventListener('click',()=>{renderGdProf();show('guides');window.scrollTo(0,0);});
+/* ---------- Point du jour ---------- */
+let ciDraft=null;
+function ciMsg(c){const k=dayKind(),o=[];
+ if(c.knee>=3)o.push('Genou douloureux : pas de séance aujourd’hui'+(kneeRun()>=2?', et appelle ton kiné, ça dure.':'. Si ça dure 2 à 3 jours, appelle ton kiné.'));
+ else if(c.knee===2)o.push('Genou gênant : séance allégée, ni vélo ni bloc jambes aujourd’hui.');
+ if(c.knee<3&&k.sport&&(c.time===15||(c.sleep===0&&c.energy===0)))o.push('Séance remplacée par l’Express.');
+ else if(c.knee<2&&(c.sleep===0||c.energy===0))o.push('Séance allégée : une série de moins.');
+ if(c.knee<3&&c.time===30)o.push('Séance raccourcie à 30 min.');
+ if(!o.length)o.push(k.sport||k.bike?'Séance normale, bonne séance !':'Journée de récupération : profite.');return o.join(' ');}
+function renderCheckin(){const el=$('#ciBox');if(!el)return;const c=ci(),ds=dayStr(new Date());
+ if(c&&!ciDraft){const cls=c.knee>=3?'stop':c.knee===2||c.sleep===0||c.energy===0?'warn':'';
+  el.innerHTML=`<button class="cichip ${cls}" id="ciEdit" aria-label="Modifier le point du jour"><span><b>Forme du jour</b> · ${CISL[c.sleep]}, ${CIEL[c.energy]}, genou : ${CIKL[c.knee]}${c.time?', '+c.time+' min':''}<br>${ciMsg(c)}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`;return;}
+ if(!ciDraft&&store.get('ciSkip','')===ds){el.innerHTML='';return;}
+ const d=ciDraft||(ciDraft={sleep:null,energy:null,knee:null,time:0}),k=dayKind();
+ const seg=(q,L,vals)=>`<div class="seg" data-q="${q}" role="group">${L.map((l,i)=>`<button data-v="${vals?vals[i]:i}" aria-pressed="${d[q]===(vals?vals[i]:i)}">${l}</button>`).join('')}</div>`;
+ el.innerHTML=`<div class="ci"><h3>Point du jour</h3>
+  <div class="q"><span>Sommeil</span>${seg('sleep',['Mal','Moyen','Bien'])}</div>
+  <div class="q"><span>Énergie</span>${seg('energy',['Basse','Normale','Haute'])}</div>
+  <div class="q"><span>Genou ce matin</span>${seg('knee',['Rien','Un peu','Gênant','Douloureux'])}</div>
+  ${k.sport||k.bike?`<div class="q"><span>Temps pour ta séance</span>${seg('time',['15 min','30 min','Normal'],[15,30,0])}</div>`:''}
+  <div class="row2"><button class="cta" id="ciOk"${d.sleep==null||d.energy==null||d.knee==null?' disabled style="opacity:.45"':''}>Valider</button><button class="ghost" id="ciSkip">Passer</button></div></div>`;}
+$('#ciBox').addEventListener('click',e=>{
+ if(e.target.closest('#ciEdit')){ciDraft=Object.assign({},ci());renderCheckin();return;}
+ const b=e.target.closest('.seg[data-q] button');if(b&&ciDraft){ciDraft[b.parentNode.dataset.q]=+b.dataset.v;renderCheckin();return;}
+ if(e.target.closest('#ciSkip')){if(ci())ciDraft=null;else{store.set('ciSkip',dayStr(new Date()));ciDraft=null;}renderCheckin();return;}
+ if(e.target.closest('#ciOk')&&ciDraft&&ciDraft.sleep!=null&&ciDraft.energy!=null&&ciDraft.knee!=null){const ds=dayStr(new Date());
+  store.set('checkin',{d:ds,sleep:ciDraft.sleep,energy:ciDraft.energy,knee:ciDraft.knee,time:ciDraft.time||0});
+  const K=store.get('ciHist',{});K[ds]=ciDraft.knee;const ks=Object.keys(K).sort();while(ks.length>120)delete K[ks.shift()];store.set('ciHist',K);
+  ciDraft=null;renderHome();}});
+/* ---------- Profil ---------- */
+function renderGdProf(){const p=PROF,el=$('#gdProfT');if(!el)return;
+ el.textContent=(p.sexe==='f'?'Femme':'Homme')+', '+p.age+' ans, '+p.taille+' cm · objectif '+fmtN(p.cible,0)+' kg · '+p.mus+' muscu'+(p.trainer?' + '+p.velo+' vélo':'')+' par semaine · '+(p.dmax>=60?'sans limite de durée':p.dmax+' min max')+' · '+gearTxt()+'. Zone 2 : '+Z2[0]+' à '+Z2[1]+' bpm · environ '+kcalTarget()+' kcal par jour.';}
+function openProfile(first){lastFocus=document.activeElement;const W=store.get('weights',[]),p=Object.assign({},PROF,{poids:W.length?W[W.length-1].kg:PROF.poids,cible:store.get('wgoal',null)||PROF.cible,vb:bike,vl:legs});
+ const seg=(q,L,vals)=>`<div class="seg" data-q="${q}" role="group">${L.map((l,i)=>`<button type="button" data-v="${vals[i]}" aria-pressed="${String(p[q])===String(vals[i])}">${l}</button>`).join('')}</div>`;
+ const tg=(q,l)=>`<button type="button" data-t="${q}" aria-pressed="${!!p[q]}">${l}</button>`;
+ const num=(id,l,v,mn,mx,ph)=>`<label for="${id}">${l}<input id="${id}" type="text" inputmode="decimal" autocomplete="off" data-min="${mn}" data-max="${mx}" placeholder="${ph}" value="${v!=null?fmtN(v,v%1?1:0):''}"></label>`;
+ $('#sheetIn').innerHTML=`<div class="grab"></div>
+ <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">${first?'Bienvenue · 1 minute':'Réglages'}</span><h2 id="tTitle">Mon profil</h2></div><button class="icon" id="tClose" aria-label="Fermer">${ICO.x}</button></div>
+ ${first?'<p style="margin:0">Quelques questions pour régler les séances, les zones cardio, les portions et l’eau. Tout reste sur ce téléphone, et tu pourras tout changer ici plus tard.</p>':''}
+ <form class="form pf" id="pfForm" novalidate>
+  <h4>Toi</h4>
+  <div class="q"><span>Tu es</span>${seg('sexe',['Un homme','Une femme'],['h','f'])}</div>
+  <div class="two">${num('pfAge','Âge',p.age,16,90,'ex. 47')}${num('pfTaille','Taille (cm)',p.taille,130,215,'ex. 178')}</div>
+  <div class="two">${num('pfPoids','Poids actuel (kg)',p.poids,35,250,'ex. 95')}${num('pfCible','Poids visé (kg)',p.cible,35,250,'ex. 82')}</div>
+  <h4>Ta semaine</h4>
+  <div class="q"><span>Séances de muscu par semaine</span>${seg('mus',['2','3','4'],[2,3,4])}</div>
+  <div class="q"><span>Sorties vélo par semaine</span>${seg('velo',['0','1','2','3','4'],[0,1,2,3,4])}</div>
+  <div class="q"><span>Durée max d’une séance</span>${seg('dmax',['20 min','30 min','45 min','Sans'],[20,30,45,60])}</div>
+  <div class="q"><span>Moment pour la muscu</span>${seg('momMus',['Matin','Midi','Soir'],['matin','midi','soir'])}</div>
+  <div class="q"><span>Moment pour le vélo</span>${seg('momVelo',['Matin','Midi','Soir'],['matin','midi','soir'])}</div>
+  <h4>Ton matériel</h4>
+  <div class="q"><span>Kettlebell</span>${seg('kb',['Aucun','8 kg','12 kg','16 kg','20 kg'],[0,8,12,16,20])}</div>
+  <div class="q"><span>Le reste (touche pour cocher)</span><div class="seg multi">${tg('trx','TRX')}${tg('bandes','Mini-bandes')}${tg('trainer','Home trainer')}</div></div>
+  <h4>Ton genou · validé par le kiné</h4>
+  <div class="q"><span>Le kiné a validé</span><div class="seg multi">${tg('vb','Le vélo')}${tg('vl','Le bloc jambes')}</div></div>
+  <p class="err" id="pfErr"></p>
+  <button class="cta" type="submit">${first?'C’est parti':'Enregistrer'}</button>
+ </form>`;
+ $('#scrim').hidden=false;$('#sheet').hidden=false;document.documentElement.style.overflow='hidden';$('#sheet').scrollTop=0;$('#tClose').addEventListener('click',()=>{if(first&&!store.get('profile',null))store.set('profile',Object.assign({},PROF,{done:1}));closeTuto();});
+ const F=$('#pfForm');
+ F.addEventListener('click',e=>{const b=e.target.closest('.seg[data-q] button');if(b){const q=b.parentNode.dataset.q,v=b.dataset.v;p[q]=/^\d+$/.test(v)?+v:v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return;}
+  const t=e.target.closest('[data-t]');if(t){p[t.dataset.t]=!p[t.dataset.t];t.setAttribute('aria-pressed',String(p[t.dataset.t]));}});
+ F.addEventListener('submit',e=>{e.preventDefault();const vals={};let bad='';
+  [['pfAge','age','ton âge'],['pfTaille','taille','ta taille'],['pfPoids','poids','ton poids'],['pfCible','cible','ton poids visé']].forEach(([id,k,l])=>{const n=$('#'+id),v=parseFloat((n.value||'').replace(',','.'));if(isNaN(v)||v<+n.dataset.min||v>+n.dataset.max){if(!bad)bad='Vérifie '+l+'.';}else vals[k]=Math.round(v*10)/10;});
+  if(bad){$('#pfErr').textContent=bad;return;}
+  vals.age=Math.round(vals.age);vals.taille=Math.round(vals.taille);
+  PROF=Object.assign({},PROF,{sexe:p.sexe,mus:p.mus,velo:p.trainer?p.velo:0,dmax:p.dmax,momMus:p.momMus,momVelo:p.momVelo,kb:p.kb,trx:!!p.trx,bandes:!!p.bandes,trainer:!!p.trainer},vals,{done:1});
+  store.set('profile',PROF);zones();applyGear();kfC=null;
+  const d=dayStr(new Date()),Wt=store.get('weights',[]),last=Wt.length?Wt[Wt.length-1].kg:null;
+  if(last==null||Math.abs(last-vals.poids)>=.05){const W2=Wt.filter(w=>w.d!==d);W2.push({d,kg:vals.poids});W2.sort((a,b)=>a.d<b.d?-1:1);store.set('weights',W2);}
+  store.set('wgoal',vals.cible);
+  if(!!p.vb!==bike){bike=!!p.vb;store.set('bike',bike);if(bike)store.set('bikeDate',new Date().toISOString());}
+  if(!!p.vl!==legs){legs=!!p.vl;store.set('legs',legs);if(legs)store.set('legsDate',new Date().toISOString());}
+  closeTuto();renderHome();renderGdProf();try{renderWeight();}catch(x){}toast('Profil enregistré : séances, zones, portions et eau recalculées.');});}
+$('#aProf').addEventListener('click',()=>openProfile(false));
+$('#gdProf').addEventListener('click',()=>openProfile(false));
 $('#gdBack').addEventListener('click',()=>{show('accueil');window.scrollTo(0,0);});
 $('#aResume').addEventListener('click',()=>$('#resumeBar').click());
 
@@ -2854,6 +3071,8 @@ function bkRemind(){
  $('#tClose').addEventListener('click',later);$('#rbNo').addEventListener('click',later);
  $('#rbYes').addEventListener('click',async()=>{closeTuto();await doExport();toast($('#bkMsg').textContent);});}
 if(!/mediter/.test(location.hash))setTimeout(bkRemind,1500);
+if(/test\.html$/.test(location.pathname))window.__hdc=x=>eval(x);
+if(!store.get('profile',null)&&!/mediter/.test(location.hash))setTimeout(()=>{if($('#sheet').hidden&&$('#player').hidden)openProfile(true);},500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#player').hidden&&$('#gPlayer').hidden&&$('#mPlayer').hidden&&!$('#v-home').hidden)renderHome();});
 renderHome();
 const goHash=()=>{const h=location.hash;if(h==='#mediter'){show('medit');window.scrollTo(0,0);}else if(h==='#seances'){show('home');window.scrollTo(0,0);}else if(h==='#accueil'){show('accueil');window.scrollTo(0,0);}};goHash();window.addEventListener('hashchange',goHash);
