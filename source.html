@@ -692,11 +692,12 @@ details.g[open] summary .plus{transform:rotate(45deg)}
   <h2 class="sec">Poids</h2>
   <div class="card" id="wCard">
     <div class="form">
-      <div class="two"><label for="wKg">Pesée du jour (kg)<input id="wKg" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 82,4"></label><label for="wGoal">Objectif (kg)<input id="wGoal" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 79"></label></div>
+      <div class="two"><label for="wKg">Pesée du jour (kg)<input id="wKg" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 95,0"></label><label for="wGoal">Objectif (kg)<input id="wGoal" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 82"></label></div>
       <button class="cta" id="wSave" type="button">Enregistrer la pesée</button>
       <p class="hint" id="wMsg" style="margin:0"></p>
     </div>
     <div id="wChart"></div>
+    <details class="amhelp" id="wFix"><summary>Corriger ou supprimer une pesée</summary><div id="wList" class="ilist" style="margin-top:4px"></div></details>
     <div class="form" style="border-top:1px solid var(--line);padding-top:14px">
       <label for="wWaist">Tour de taille (cm) · une fois par mois<input id="wWaist" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 92"></label>
       <button class="ghost wide" id="wWaistSave" type="button">Enregistrer le tour de taille</button>
@@ -747,7 +748,7 @@ details.g[open] summary .plus{transform:rotate(45deg)}
   <button class="cta" id="rShopBtn">Liste de courses de la semaine</button>
   <div class="card" id="rPrep"></div>
   <div class="card"><h3>Repères</h3>
-    <p><b>Portions pour toi seul</b>, calculées pour perdre 0,5 à 0,75 kg par semaine sans perdre de muscle : environ 1 900 kcal et 130 g de protéines par jour, 200 de plus les jours de vélo.</p>
+    <p><b>Portions pour toi seul</b>, calculées pour perdre 0,5 à 0,75 kg par semaine sans perdre de muscle : environ 1 900 kcal et 130 g de protéines par jour, 200 de plus les jours de vélo. Avec 95 kg au départ, ça donne environ 0,6 à 0,8 kg par semaine au début.</p>
     <p><b>Faim ?</b> Légumes et salade à volonté, puis un fruit. <b>Tu perds plus d’1 kg par semaine</b> deux semaines de suite : ajoute une tranche de pain par repas. <b>Rien ne bouge en 3 semaines</b> : vérifie les portions de féculents et d’huile.</p>
     <p><b>Four</b> : allume-le en rentrant, avant même d’enlever ta veste. Le temps qu’il chauffe, tu prépares la plaque, puis tu te poses pendant la cuisson. <b>Plaque électrique</b> : mets l’eau à chauffer en premier, couvercle posé, elle bout bien plus vite.</p>
     <p>Le ↻ échange un repas contre un autre du même type. Coche ✓ ce que tu as mangé : l’accueil compte tes protéines du jour.</p>
@@ -822,7 +823,8 @@ details.g[open] summary .plus{transform:rotate(45deg)}
   </div></details>
 
   <details class="g" open><summary><h3>Perdre du poids</h3><span class="plus" aria-hidden="true">+</span></summary><div class="gbody">
-    <p><b>Ton objectif : de 90 à 80–82 kg</b>, soit 8 à 10 kg. À un rythme qui garde le muscle (0,5 à 0,75 kg par semaine), compte <b>3 à 4 mois</b> : fin février à début avril si tu tiens le cap. Plus vite, tu perds aussi du muscle et tu reprends plus facilement.</p>
+    <p><b>Ton objectif : de 95 à 80–82 kg</b>, soit 13 à 15 kg. À un rythme qui garde le muscle (0,5 à 0,75 kg par semaine), compte <b>4 à 7 mois</b> : d’avril à juin 2027 si tu tiens le cap. Plus vite, tu perds aussi du muscle et tu reprends plus facilement.</p>
+    <p><b>Avance par étapes de 5 kg</b>, plus motivantes qu’un seul grand objectif : <b>90 kg vers fin janvier</b>, <b>85 kg au printemps</b>, puis ton poids de forme. Au début, la perte est souvent plus rapide (eau, sel) : c’est normal, elle se stabilise ensuite autour de 0,5 à 0,8 kg par semaine.</p>
     <p><b>Les 3 leviers, par ordre d’effet :</b></p>
     <ul>
       <li><b>L’assiette, d’abord.</b> Un déficit d’environ 500 kcal par jour donne à peu près 0,5 kg par semaine. Le sport seul ne suffit presque jamais : une heure de vélo en zone 2, c’est environ 400 à 600 kcal.</li>
@@ -1507,15 +1509,19 @@ function renderWeight(){
  const last=W[W.length-1],first=W[0],dd=d=>dshort(d+'T12:00:00');let t='Dernière pesée : '+fmtN(last.kg,1)+' kg, le '+dd(last.d);
  if(W.length>1){const df=last.kg-first.kg;t+=' · '+(df<=0?'−':'+')+fmtN(Math.abs(df),1)+' kg depuis le '+dd(first.d);}
  if(goal!=null)t+=last.kg>goal?' · encore '+fmtN(last.kg-goal,1)+' kg avant l’objectif':' · objectif atteint';
- if(goal!=null&&last.kg>goal){const rest=last.kg-goal,dt=w=>{const d=new Date(last.d+'T12:00:00');d.setDate(d.getDate()+Math.round(rest/w*7));return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});};t+='. À un rythme sain de 0,5 à 0,75 kg par semaine : entre le '+dt(.75)+' et le '+dt(.5)+'.';}
+ if(goal!=null&&last.kg>goal){const rest=last.kg-goal;const fd=(kg,w)=>{const d=new Date(last.d+'T12:00:00');d.setDate(d.getDate()+Math.round(kg/w*7));return d.toLocaleDateString('fr-FR',d.getFullYear()!==new Date().getFullYear()?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long'});};
+  t+='. À un rythme sain de 0,5 à 0,75 kg par semaine : entre le '+fd(rest,.75)+' et le '+fd(rest,.5)+'.';
+  const step=Math.floor((last.kg-.01)/5)*5;if(rest>6&&step>goal)t+=' Prochaine étape : '+step+' kg, vers le '+fd(last.kg-step,.6)+'.';}
  if(W.length>=3){const a=W.slice(-3),wk=(new Date(a[2].d)-new Date(a[0].d))/6048e5;if(wk>=1.5){const r=(a[0].kg-a[2].kg)/wk;t+=' Rythme récent : '+(r>=0?'−':'+')+fmtN(Math.abs(r),1)+' kg/semaine'+(r>1.1?', un peu rapide : mange un peu plus pour garder ton muscle.':r<.2?', le plateau est normal : regarde aussi ton tour de taille.':'.');}}
  $('#wMsg').textContent=t;
  $('#wChart').innerHTML=chartLine(W.slice(-20).map(w=>({lab:dd(w.d),v:w.kg})),{col:'var(--ok)',dec:1,unit:'kg',goal,aria:'Évolution du poids'});
+ $('#wList').innerHTML=W.slice(-12).reverse().map(w=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span>${dd(w.d)}</span><b class="num">${fmtN(w.kg,1)} kg</b><button class="favdel" data-wdel="${w.d}" aria-label="Supprimer la pesée du ${dd(w.d)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')+'<p class="hint" style="margin:8px 0 0">Pour corriger : supprime la pesée fausse, puis enregistre la bonne (celle du jour remplace la précédente).</p>';
 }
+$('#wList').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;store.set('weights',store.get('weights',[]).filter(w=>w.d!==b.dataset.wdel));renderWeight();renderHome();if(!store.get('weights',[]).length)$('#wList').innerHTML='';});
 $('#wSave').addEventListener('click',()=>{
  const kg=parseKg($('#wKg').value),g=parseKg($('#wGoal').value);
- if(kg==null||isNaN(kg)||kg<30||kg>250){$('#wMsg').textContent='Indique ton poids en kilos, par exemple 82,4.';return;}
- if(g!=null&&(isNaN(g)||g<30||g>250)){$('#wMsg').textContent='L’objectif doit être un poids en kilos, par exemple 79.';return;}
+ if(kg==null||isNaN(kg)||kg<30||kg>250){$('#wMsg').textContent='Indique ton poids en kilos, par exemple 95,0.';return;}
+ if(g!=null&&(isNaN(g)||g<30||g>250)){$('#wMsg').textContent='L’objectif doit être un poids en kilos, par exemple 82.';return;}
  store.set('wgoal',g);const d=dayStr(new Date()),W=store.get('weights',[]).filter(w=>w.d!==d);W.push({d,kg:Math.round(kg*10)/10});W.sort((a,b)=>a.d<b.d?-1:1);store.set('weights',W.slice(-200));
  $('#wKg').value='';renderWeight();renderHome();});
 $('#wGoal').addEventListener('change',()=>{const g=parseKg($('#wGoal').value);if(g==null)store.set('wgoal',null);else if(!isNaN(g)&&g>=30&&g<=250)store.set('wgoal',Math.round(g*10)/10);renderWeight();});
