@@ -1047,7 +1047,7 @@ function openOnboarding(){const old=migrateOld();openSheet(`<div data-nodismiss>
  ${segRow('startW','Ton point de départ',[[1,'Je débute'],[5,'Je reprends déjà'],[9,'Je suis rodé']],store.get('ob_sw',1))}
  ${tg('bikeOK','Le kiné a validé le vélo',bikeOK(),'sinon il reste verrouillé')}
  ${tg('cycleOn','Suivre mes règles dans le scan',P.cycleOn,'facultatif, pour adapter les jours de crampes')}
- <button class="cta" id="obOk">C’est parti</button>`,p=>{const o={startW:store.get('ob_sw',old?5:1),bikeOK:bikeOK(),cycleOn:P.cycleOn};
+ <button class="cta" id="obOk">C’est parti</button><span class="xs mut" style="text-align:center">Version du 08/12 20:42</span>`,p=>{const o={startW:store.get('ob_sw',old?5:1),bikeOK:bikeOK(),cycleOn:P.cycleOn};
   bindSegTog(p,P);bindSegTog(p,o);p.addEventListener('click',e=>{if(e.target.id!=='obOk')return;if(!readProfileForm())return;
    if(!P.trainer)P.velo=0;P.cycleOn=o.cycleOn;P.done=true;saveP();store.set('onboarded',true);store.set('bikeOK',!!o.bikeOK);store.set('start',addD(monday(today()),-7*((o.startW||1)-1)));applyKb();closeSheet();renderToday();toast('C’est parti. Commence par le scan du jour.');});});}
 /* reprise de l'ancienne appli (même site, clés « hdc: ») */
@@ -1071,7 +1071,7 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
  <h3 style="font-size:18px">Rappels</h3><p class="hint" style="margin:0">Ajoute tes séances, le scan du matin et l’eau à ton Calendrier iPhone, avec une alerte.</p><button class="ghost" id="sIcs">Ajouter au Calendrier (.ics)</button>
  <h3 style="font-size:18px">Raccourci Siri</h3><p class="hint" style="margin:0">App Raccourcis › Nouveau raccourci › « Ouvrir les URL » › colle l’adresse ci-dessous, nomme-le « Ma séance ». Ensuite : « Dis Siri, ma séance ».</p><div class="row"><input type="text" readonly value="${esc(url)}#go" id="sUrl"><button class="ghost" style="width:auto" id="sCopyUrl">Copier</button></div>
  <h3 style="font-size:18px">Sauvegarde</h3><p class="hint" style="margin:0">Tes données ne vivent que sur ce téléphone. Exporte-les dans Fichiers ou iCloud Drive une fois par mois.${store.get('lastBackup',null)?' Dernière : '+dshort(store.get('lastBackup')):''}</p><div class="grid2"><button class="ghost" id="sExp">Exporter</button><label class="ghost" style="display:grid;place-items:center">Importer<input type="file" accept="application/json,.json" id="sImp" hidden></label></div>
- <p class="xs mut" style="margin:0">Feu vert est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
+ <p class="xs mut" style="margin:0">Version du 08/12 20:42. Feu vert est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
   bindSegTog(p,P);bindSegTog(p,o,k=>{if(k==='bikeOK')store.set('bikeOK',o.bikeOK);if(['pont','clam','slr','mollets'].includes(k)){const KK=kneeOK();KK[k]=o[k];store.set('kneeOK',KK);}
    if(k==='cycleOn'){P.cycleOn=o.cycleOn;saveP();openSettings();}if(k==='autoCount'||k==='sound'){P[k]=o[k];saveP();}});
   p.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
