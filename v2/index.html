@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F3F1EC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Feu vert : séances de renforcement, vélo et méditation qui s’adaptent chaque jour à ton état.">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Feu vert">
@@ -85,6 +88,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 #player:not([hidden])~#toast{bottom:auto;top:calc(var(--safeT) + 64px)}
 .body-svg button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px dashed rgba(21,23,27,.25);background:rgba(255,255,255,.4);padding:0;font-size:11px;font-weight:700}
 .body-svg button[data-l]:not([data-l="0"]){border:0;color:#fff}
+@media (min-width:700px){#tabs{left:50%;right:auto;width:440px;transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:20px;padding:6px 10px;box-shadow:0 10px 30px rgba(0,0,0,.08)}#app{padding-top:32px}#player{padding-left:max(18px,calc(50% - 280px));padding-right:max(18px,calc(50% - 280px))}#panel{bottom:auto;top:50%;transform:translateY(-50%);border-radius:26px;max-height:88vh}#sheet .scrim{backdrop-filter:blur(2px)}}
+@media (hover:hover){button:not([disabled]):hover,.tile:hover{filter:brightness(.97)}#player button:hover{filter:brightness(1.12)}}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;padding:20px;color:#000}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -574,6 +579,48 @@ function weekChallenge(){const mon=monday(today()),w=weekNo(),L=LOG().filter(x=>
  const C=[{t:'Méditer 2 fois',n:M.length,of:2},{t:'Objectif d’eau 5 jours',n:days.filter(d=>(W[d]||0)>=waterGoal(d)).length,of:5},{t:'3 marches digestives',n:days.filter(d=>walks[d]).length,of:3},{t:'Toutes les séances prévues',n:L.filter(x=>isMus(x.t)||x.t==='V').length,of:musTarget(w)+velDaysBase().length}];
  return C[(w-1)%C.length];}
 
+/* ================= plateformes : iPhone/iPad, Mac, Android, ordinateur ================= */
+const UA=navigator.userAgent||'',PLAT=(()=>{const ios=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),android=/Android/i.test(UA),mac=!ios&&/Macintosh|Mac OS X/.test(UA),safari=/Safari/.test(UA)&&!/Chrome|CriOS|FxiOS|EdgiOS|Edg\//.test(UA);
+ return {ios,android,mac,desktop:!ios&&!android,safari,standalone:(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true};})();
+document.documentElement.classList.add(PLAT.ios?'p-ios':PLAT.android?'p-android':PLAT.mac?'p-mac':'p-desktop');
+let INSTALL_EVT=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EVT=e;if(TAB==='today'&&$('#sheet').hidden)renderToday();});
+window.addEventListener('appinstalled',()=>{INSTALL_EVT=null;store.set('installHide',true);toast('Appli installée.');});
+function installCard(){if(PLAT.standalone||store.get('installHide',false))return '';
+ let how;if(INSTALL_EVT)how='<button class="cta" id="instGo" style="min-height:46px;font-size:15px">Installer l’appli</button>';
+ else if(PLAT.ios)how=PLAT.safari?'Touche <b>Partager</b> (carré avec une flèche) puis <b>« Sur l’écran d’accueil »</b>.':'Ouvre ce lien dans <b>Safari</b>, puis Partager › « Sur l’écran d’accueil ».';
+ else if(PLAT.android)how='Menu <b>⋮</b> de Chrome › <b>« Installer l’application »</b> ou « Ajouter à l’écran d’accueil ».';
+ else if(PLAT.mac&&PLAT.safari)how='Menu <b>Fichier › « Ajouter au Dock »</b> (Safari 17 ou plus récent).';
+ else how='Icône d’installation à droite de la barre d’adresse, ou menu › « Installer Feu vert ».';
+ return `<div class="alert" style="display:flex;flex-direction:column;gap:8px"><div class="row sb"><b>Installe Feu vert</b><button id="instHide" class="xs" style="border:0;background:none;color:var(--mut);padding:4px">Plus tard</button></div><span>Elle s’ouvrira en plein écran, même hors connexion. ${how}</span></div>`;}
+document.addEventListener('click',async e=>{const b=e.target.closest('#instGo,#instHide');if(!b)return;
+ if(b.id==='instHide'){store.set('installHide',true);renderToday();return;}
+ if(INSTALL_EVT){INSTALL_EVT.prompt();try{await INSTALL_EVT.userChoice;}catch(x){}INSTALL_EVT=null;renderToday();}});
+/* vibration (Android) en plus des bips */
+const buzz=p=>{try{if(navigator.vibrate&&P.sound)navigator.vibrate(p);}catch(e){}};
+/* clavier (Mac, ordinateur) dans le lecteur : espace = action principale, échap = quitter */
+document.addEventListener('keydown',e=>{if($('#player').hidden||!$('#sheet').hidden)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+ if(e.key===' '||e.key==='Enter'){const m=$('#player .pbtn.main:not([disabled])');if(m){e.preventDefault();m.click();}}
+ else if(e.key==='Escape'){const q=$('#plQuit,#mdQuit');if(q){e.preventDefault();e.stopImmediatePropagation();q.click();}}
+ else if(e.key.toLowerCase()==='p'){const p=$('#plPause,#mdPause');if(p)p.click();}});
+/* aide voix selon l'appareil */
+function voiceHelp(){if(PLAT.ios)return 'Pour une voix plus naturelle : Réglages › Accessibilité › Contenu énoncé › Voix › Français › télécharge « Amélie (améliorée) » ou « Thomas (amélioré) ».';
+ if(PLAT.mac)return 'Pour une voix plus naturelle : Réglages Système › Accessibilité › Contenu énoncé › Voix du système › Gérer les voix › Français.';
+ if(PLAT.android)return 'Pour une voix plus naturelle : Paramètres › Accessibilité › Synthèse vocale › moteur Google › installe la voix française.';
+ return 'La voix utilise celles installées sur ton appareil (français).';}
+/* rappels : Google Agenda (Android, ordinateur) ou fichier .ics (iPhone, Mac) */
+function gcalLinks(){const BY=['MO','TU','WE','TH','FR','SA','SU'],st=today().replace(/-/g,''),T={matin:'070000',midi:'123000',soir:'183000'};
+ const add=(m,h)=>{const hh=+h.slice(0,2),mm=+h.slice(2,4)+m;return String(hh+Math.floor(mm/60)).padStart(2,'0')+String(mm%60).padStart(2,'0')+'00';};
+ const url=(text,days,time,dur)=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(text)+'&dates='+st+'T'+time+'/'+st+'T'+add(dur,time)+'&recur='+encodeURIComponent('RRULE:FREQ='+(days?'WEEKLY;BYDAY='+days.map(d=>BY[d]).join(','):'DAILY'))+'&details='+encodeURIComponent('Feu vert · '+location.href.split('#')[0]);
+ const L=[['Scan du matin',url('Feu vert · scan du matin',null,'071500',5)],['Séances de muscu',url('Feu vert · séance de muscu',musDaysBase(),T[P.momMus],35)]];
+ if(P.trainer&&P.velo)L.push(['Sorties vélo',url('Feu vert · vélo MyWhoosh',velDaysBase(),P.momVelo==='matin'?'064500':T[P.momVelo],40)]);L.push(['Eau à 16 h',url('Feu vert · eau : où en es-tu ?',null,'160000',5)]);return L;}
+function remindersBlock(){const ics='<button class="ghost" id="sIcs">'+(PLAT.ios||PLAT.mac?'Ajouter au Calendrier (.ics)':'Fichier .ics (Outlook, Calendrier Apple…)')+'</button>';
+ const g='<div style="display:flex;flex-direction:column;gap:6px"><span class="small b mut">Google Agenda · un lien par rappel</span>'+gcalLinks().map(([l,u])=>`<a class="ghost" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="${u}" target="_blank" rel="noopener">${l}</a>`).join('')+'</div>';
+ return (PLAT.android?g+ics:ics+(PLAT.ios?'':g))+'<p class="xs mut" style="margin:0">Une appli web ne peut pas envoyer de notification toute seule : les rappels passent par ton agenda, qui sonne à l’heure.</p>';}
+function shortcutBlock(url){if(PLAT.ios)return `<p class="hint" style="margin:0">App Raccourcis › Nouveau raccourci › « Ouvrir les URL » › colle l’adresse ci-dessous, nomme-le « Ma séance ». Ensuite : « Dis Siri, ma séance ».</p>`;
+ if(PLAT.android)return `<p class="hint" style="margin:0">Appui long sur l’icône Feu vert : « Séance du jour », « Scan » et « Méditer » s’affichent. Tu peux les glisser sur l’écran d’accueil. Avec Google Assistant : « Ok Google, ouvre Feu vert ».</p>`;
+ if(PLAT.mac)return `<p class="hint" style="margin:0">Raccourcis (macOS) › « Ouvrir les URL » avec l’adresse ci-dessous, puis « Dis Siri, ma séance ». Dans le lecteur : espace = suivant, P = pause, Échap = quitter.</p>`;
+ return `<p class="hint" style="margin:0">Mets l’adresse ci-dessous en favori pour lancer la séance du jour. Dans le lecteur : espace = suivant, P = pause, Échap = quitter.</p>`;}
+
 /* ================= interface : base, Aujourd'hui, scan, adapter ================= */
 let TAB='today';
 function toast(t,ms){const n=$('#toast');n.textContent=t;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),ms||2600);}
@@ -603,7 +650,7 @@ function nextSessionTxt(){const wp=weekPlan(),t=dow(today());const m=wp.picks.fi
  const c=[m!=null?[m,'muscu']:null,b!=null?[b,'vélo']:null].filter(Boolean).sort((a,b)=>a[0]-b[0])[0];return c?'Prochaine séance : '+c[1]+' '+JOURS[c[0]]+'.':'Semaine bouclée. Lundi, on repart.';}
 function renderToday(){const d=today(),w=weekNo(d),ph=phase(w),scan=scanOf(),v=verdict(scan),wp=weekPlan(d),m=todayMain(),ad=adaptToday(),hr=new Date().getHours();
  let h=`<div class="row sb"><span class="small mut b">${dlong(d)} · semaine ${w}${w<=12?' sur 12':''} · ${ph.name}${isDeload(w)?' · légère':''}</span><button class="icon" id="tSet" aria-label="Réglages">${ICO.gear}</button></div>`;
- const st=streakWeeks();if(st)h+=`<span class="small b" style="color:var(--greenI);margin-top:-6px">${st} semaine${st>1?'s':''} réussie${st>1?'s':''} d’affilée</span>`;
+ h+=installCard();const st=streakWeeks();if(st)h+=`<span class="small b" style="color:var(--greenI);margin-top:-6px">${st} semaine${st>1?'s':''} réussie${st>1?'s':''} d’affilée</span>`;
  // verdict ou invitation au scan
  if(v){const c=COL[v.c];h+=`<div class="card" style="background:${c.bg};flex-direction:row;align-items:center;gap:14px">${ringSvg(v)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><h2 style="font-size:22px">${v.title}</h2><span class="small" style="color:${c.ink}">${esc(v.why.filter(x=>x[0]).slice(0,3).map(x=>x[1].split(' : ')[0]).join(' · ')||'Rien à signaler')}</span><button id="tScan" style="align-self:flex-start;border:0;background:none;padding:6px 0;font-weight:600;font-size:13px;color:${c.ink};text-decoration:underline">Refaire le scan</button></div></div>`;}
  else h+=`<button class="card" id="tScan" style="border:0;text-align:left;background:#FDF1E2;flex-direction:row;align-items:center;gap:14px"><span style="width:56px;height:56px;border-radius:50%;border:8px solid #E08A1E;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px"><b style="font-family:var(--disp);font-size:21px">Scan du jour · 60 s</b><span class="small" style="color:var(--orangeI)">Ton corps, ta nuit, ton énergie : la séance s’adapte.</span></span></button>`;
@@ -722,7 +769,7 @@ try{speechSynthesis.addEventListener('voiceschanged',()=>{VO=null;});}catch(e){}
 function say(t,o){o=o||{};if(!P.sound||!('speechSynthesis' in window)||!t)return;const g=o.vg||P.voice;if(!VO||VG!==g){VO=pickVoice(g);VG=g;}
  const parts=(String(t).replace(/…/g,'…|').match(/[^.!?|]+[.!?]*\|?/g)||[String(t)]).map(s=>s.replace(/\|/g,'').trim()).filter(Boolean),tok=++VTOK;let i=0;
  const next=()=>{if(tok!==VTOK||i>=parts.length){if(tok===VTOK&&o.onDone)o.onDone();return;}const u=new SpeechSynthesisUtterance(parts[i++]);u.lang='fr-FR';if(VO)u.voice=VO;u.rate=o.rate||.95;u.pitch=g==='m'?.92:1;u.volume=o.vol!=null?o.vol:1;
-  u.onend=()=>setTimeout(next,i<parts.length?(o.gap||350):0);u.onerror=()=>setTimeout(next,0);speechSynthesis.speak(u);};
+  let fired=false;const go=()=>{if(fired)return;fired=true;setTimeout(next,i<parts.length?(o.gap||350):0);};u.onend=go;u.onerror=go;setTimeout(go,2500+u.text.length*110/(u.rate||1));speechSynthesis.speak(u);};
  try{if(!o.queue&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();setTimeout(next,120);}else next();}catch(e){}}
 const hush=()=>{VTOK++;try{speechSynthesis.cancel();}catch(e){}};
 let ACTX=null;function actx(){if(!ACTX){try{ACTX=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ACTX&&ACTX.state==='suspended')ACTX.resume();return ACTX;}
@@ -785,10 +832,10 @@ function voiceEnter(s){const e=s.ex&&EX[s.ex];
  else if(s.k==='maxhold')say('Planche au maximum. Touche stop quand tu lâches.');}
 function tick(){if(!PL||PL.pausedAt||PL.done)return;const s=cur();if(!s)return;const el=pSec();
  if(s.k==='reps'&&P.autoCount){const rs=repSec(s.ex),n=Math.floor(el/rs)-1;if(n>=0&&n+1>PL.count&&el>2){PL.count=n+1;const left=s.r[1]-PL.count;
-   if(left<=0){PL.reps=PL.count;beep(1200,.2);return nextStep();}say(left===1?NUM[PL.count]+'. Dernière.':(NUM[PL.count]||String(PL.count)),{rate:1.05});updLive();}}
+   if(left<=0){PL.reps=PL.count;beep(1200,.2);buzz([90,60,90]);return nextStep();}say(left===1?NUM[PL.count]+'. Dernière.':(NUM[PL.count]||String(PL.count)),{rate:1.05});updLive();}}
  if(s.d){const left=s.d-el;
   if((s.k==='rest'||s.k==='hold'||s.k==='ghold'||s.k==='timed'||s.k==='circ'||s.k==='bike')&&left<=10.2&&left>9&&!PL.said.ten&&s.d>=25){PL.said.ten=1;if(s.k==='rest')say('Dix secondes.');else if(s.k==='bike')say('Encore dix secondes.');else if(s.k!=='timed')say('Plus que dix secondes.');}
-  [3,2,1].forEach(n=>{if(left<=n+.1&&left>n-.9&&!PL.said['c'+n]){PL.said['c'+n]=1;beep(n===1?1100:800,.12);}});
+  [3,2,1].forEach(n=>{if(left<=n+.1&&left>n-.9&&!PL.said['c'+n]){PL.said['c'+n]=1;beep(n===1?1100:800,.12);buzz(n===1?250:60);}});
   if(left<=0){if(s.k==='hold'||s.k==='ghold')PL.reps=s.d;return nextStep();}}
  updLive();}
 function nextStep(){const s=cur();
@@ -1047,7 +1094,7 @@ function openOnboarding(){const old=migrateOld();openSheet(`<div data-nodismiss>
  ${segRow('startW','Ton point de départ',[[1,'Je débute'],[5,'Je reprends déjà'],[9,'Je suis rodé']],store.get('ob_sw',1))}
  ${tg('bikeOK','Le kiné a validé le vélo',bikeOK(),'sinon il reste verrouillé')}
  ${tg('cycleOn','Suivre mes règles dans le scan',P.cycleOn,'facultatif, pour adapter les jours de crampes')}
- <button class="cta" id="obOk">C’est parti</button><span class="xs mut" style="text-align:center">Version du 08/12 20:42</span>`,p=>{const o={startW:store.get('ob_sw',old?5:1),bikeOK:bikeOK(),cycleOn:P.cycleOn};
+ <button class="cta" id="obOk">C’est parti</button><span class="xs mut" style="text-align:center">Version du 08/12 21:00</span>`,p=>{const o={startW:store.get('ob_sw',old?5:1),bikeOK:bikeOK(),cycleOn:P.cycleOn};
   bindSegTog(p,P);bindSegTog(p,o);p.addEventListener('click',e=>{if(e.target.id!=='obOk')return;if(!readProfileForm())return;
    if(!P.trainer)P.velo=0;P.cycleOn=o.cycleOn;P.done=true;saveP();store.set('onboarded',true);store.set('bikeOK',!!o.bikeOK);store.set('start',addD(monday(today()),-7*((o.startW||1)-1)));applyKb();closeSheet();renderToday();toast('C’est parti. Commence par le scan du jour.');});});}
 /* reprise de l'ancienne appli (même site, clés « hdc: ») */
@@ -1066,12 +1113,12 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
  <h3 style="font-size:18px">Validé par ton kiné</h3>${tg('bikeOK','Vélo (home trainer)',o.bikeOK)}${['pont','clam','slr','mollets'].map(k=>tg(k,EX[k].name,o[k],'bloc genou')).join('')}
  <h3 style="font-size:18px">Vélo</h3><label class="f">FTP (watts) · test toutes les 6 semaines<input type="number" inputmode="numeric" id="sFtp" value="${store.get('ftp','')||''}" placeholder="après ton premier test MyWhoosh"></label><button class="ghost" id="sSaveFtp">Enregistrer la FTP</button><span class="xs mut">Les séances MyWhoosh sont en % de FTP : elles se recalent toutes seules. <a href="mywhoosh/Seances_MyWhoosh_Sport.zip">Télécharger les séances (.zip)</a></span>
  <h3 style="font-size:18px">Cycle</h3>${tg('cycleOn','Suivre mes règles dans le scan',o.cycleOn)}${P.cycleOn?`<div class="grid2"><label class="f">Début des dernières règles<input type="date" id="sLp" value="${P.lastPeriod||''}"></label><label class="f">Durée du cycle (jours)<input type="number" id="sCl" value="${P.cycleLen||28}"></label></div>`:''}
- <h3 style="font-size:18px">Coach vocal</h3>${tg('sound','Voix et bips',o.sound)}${tg('autoCount','La voix compte les répétitions',o.autoCount,'mains libres : la série s’arrête toute seule')}<div class="seg"><button data-vg="f" aria-pressed="${P.voice!=='m'}">Voix féminine</button><button data-vg="m" aria-pressed="${P.voice==='m'}">Voix masculine</button></div>
+ <h3 style="font-size:18px">Coach vocal</h3>${tg('sound','Voix et bips',o.sound)}${tg('autoCount','La voix compte les répétitions',o.autoCount,'mains libres : la série s’arrête toute seule')}<div class="seg"><button data-vg="f" aria-pressed="${P.voice!=='m'}">Voix féminine</button><button data-vg="m" aria-pressed="${P.voice==='m'}">Voix masculine</button></div><p class="xs mut" style="margin:0">${voiceHelp()}</p>
  <h3 style="font-size:18px">Parcours</h3>${segRow('wk','Semaine actuelle du parcours',[[1,'1'],[4,'4'],[9,'9'],[weekNo(),'Garder ('+weekNo()+')']],weekNo())}
- <h3 style="font-size:18px">Rappels</h3><p class="hint" style="margin:0">Ajoute tes séances, le scan du matin et l’eau à ton Calendrier iPhone, avec une alerte.</p><button class="ghost" id="sIcs">Ajouter au Calendrier (.ics)</button>
- <h3 style="font-size:18px">Raccourci Siri</h3><p class="hint" style="margin:0">App Raccourcis › Nouveau raccourci › « Ouvrir les URL » › colle l’adresse ci-dessous, nomme-le « Ma séance ». Ensuite : « Dis Siri, ma séance ».</p><div class="row"><input type="text" readonly value="${esc(url)}#go" id="sUrl"><button class="ghost" style="width:auto" id="sCopyUrl">Copier</button></div>
+ <h3 style="font-size:18px">Rappels</h3>${remindersBlock()}
+ <h3 style="font-size:18px">${PLAT.android?'Raccourcis':'Raccourci Siri'}</h3>${shortcutBlock(url)}<div class="row"><input type="text" readonly value="${esc(url)}#go" id="sUrl" aria-label="Adresse de la séance du jour"><button class="ghost" style="width:auto" id="sCopyUrl">Copier</button></div>
  <h3 style="font-size:18px">Sauvegarde</h3><p class="hint" style="margin:0">Tes données ne vivent que sur ce téléphone. Exporte-les dans Fichiers ou iCloud Drive une fois par mois.${store.get('lastBackup',null)?' Dernière : '+dshort(store.get('lastBackup')):''}</p><div class="grid2"><button class="ghost" id="sExp">Exporter</button><label class="ghost" style="display:grid;place-items:center">Importer<input type="file" accept="application/json,.json" id="sImp" hidden></label></div>
- <p class="xs mut" style="margin:0">Version du 08/12 20:42. Feu vert est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
+ <p class="xs mut" style="margin:0">Version du 08/12 21:00. Feu vert est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
   bindSegTog(p,P);bindSegTog(p,o,k=>{if(k==='bikeOK')store.set('bikeOK',o.bikeOK);if(['pont','clam','slr','mollets'].includes(k)){const KK=kneeOK();KK[k]=o[k];store.set('kneeOK',KK);}
    if(k==='cycleOn'){P.cycleOn=o.cycleOn;saveP();openSettings();}if(k==='autoCount'||k==='sound'){P[k]=o[k];saveP();}});
   p.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
