@@ -1,0 +1,12 @@
+<workout_file>
+  <author>Sport</author>
+  <name>Sport R - Recuperation 25 min</name>
+  <description>Le jour ou le genou est sensible, ou apres une mauvaise nuit. Tres facile, a 50-55 % de FTP. Cadence 85-90.</description>
+  <sportType>bike</sportType>
+  <tags><tag name="Zone 2"/><tag name="Sport"/></tags>
+  <workout>
+    <Warmup Duration="240" PowerLow="0.40" PowerHigh="0.50" Cadence="85"/>
+    <SteadyState Duration="900" Power="0.53" Cadence="88"><textevent timeoffset="5" message="Tres facile : tu pourrais chanter"/></SteadyState>
+    <Cooldown Duration="360" PowerLow="0.50" PowerHigh="0.40" Cadence="85"/>
+  </workout>
+</workout_file>
