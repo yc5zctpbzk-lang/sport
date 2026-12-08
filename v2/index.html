@@ -1030,26 +1030,26 @@ $('#v-prog').addEventListener('change',async e=>{if(e.target.id!=='mPhoto'||!e.t
 /* ================= réglages, accueil du premier lancement, sauvegarde ================= */
 function tg(id,label,on,sub){return `<button class="tog" data-tg="${id}" aria-pressed="${!!on}"><span style="display:flex;flex-direction:column"><b style="font-size:14.5px">${label}</b>${sub?`<span class="xs mut">${sub}</span>`:''}</span><i></i></button>`;}
 function segRow(k,label,opts,val){return `<div style="display:flex;flex-direction:column;gap:6px"><span class="small b mut">${label}</span><div class="seg">${opts.map(([v,l])=>`<button data-sk="${k}" data-sv="${v}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join('')}</div></div>`;}
-function profileForm(){return `<div class="grid2"><label class="f">Âge<input type="number" inputmode="numeric" id="pAge" value="${P.age}"></label><label class="f">Taille (cm)<input type="number" inputmode="numeric" id="pTaille" value="${P.taille}"></label><label class="f">Poids (kg)<input type="text" inputmode="decimal" id="pPoids" value="${fmtN(curKg(),1)}"></label><label class="f">Poids visé (kg)<input type="text" inputmode="decimal" id="pCible" value="${fmtN(P.cible,0)}"></label></div>
+function profileForm(first){const v=x=>first?'':x;return `<div class="grid2"><label class="f">Âge<input type="number" inputmode="numeric" id="pAge" placeholder="ans" value="${v(P.age)}"></label><label class="f">Taille (cm)<input type="number" inputmode="numeric" id="pTaille" placeholder="cm" value="${v(P.taille)}"></label><label class="f">Poids (kg)<input type="text" inputmode="decimal" id="pPoids" placeholder="kg" value="${v(fmtN(curKg(),1))}"></label><label class="f">Poids visé (kg)<input type="text" inputmode="decimal" id="pCible" placeholder="kg" value="${v(fmtN(P.cible,0))}"></label></div>
  ${segRow('sexe','Tu es',[['h','Un homme'],['f','Une femme']],P.sexe)}${segRow('mus','Séances de muscu par semaine',[[2,'2'],[3,'3'],[4,'4']],P.mus)}${segRow('velo','Sorties vélo par semaine',[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4']],P.velo)}
  ${segRow('momMus','Moment pour la muscu',[['matin','Matin'],['midi','Midi'],['soir','Soir']],P.momMus)}${segRow('momVelo','Moment pour le vélo',[['matin','Matin'],['midi','Midi'],['soir','Soir']],P.momVelo)}
  ${segRow('kb','Kettlebell',[[0,'Aucun'],[8,'8 kg'],[12,'12 kg'],[16,'16 kg'],[20,'20 kg']],P.kb)}
  ${tg('trx','TRX',P.trx)}${tg('bandes','Mini-bandes',P.bandes)}${tg('trainer','Home trainer (MyWhoosh)',P.trainer)}`;}
 function readProfileForm(){const n=(id,a,b)=>{const v=parseFloat(($('#'+id).value||'').replace(',','.'));return v>=a&&v<=b?v:null;};const age=n('pAge',16,90),t=n('pTaille',130,215),kg=n('pPoids',35,250),c=n('pCible',35,250);
- if(age==null||t==null||kg==null||c==null){toast('Vérifie âge, taille et poids.');return false;}P.age=Math.round(age);P.taille=Math.round(t);P.cible=c;P.poids=kg;
+ if(age==null||t==null||kg==null||c==null){toast(age==null?'Indique ton âge.':t==null?'Indique ta taille en cm.':kg==null?'Indique ton poids.':'Indique ton poids visé.');return false;}P.age=Math.round(age);P.taille=Math.round(t);P.cible=c;P.poids=kg;
  const M=store.get('meas',[]),last=M.filter(m=>m.kg).pop();if(!last||Math.abs(last.kg-kg)>=.05){const i=M.findIndex(m=>m.d===today());if(i>=0)M[i].kg=kg;else M.push({d:today(),kg});store.set('meas',M);}return true;}
 function bindSegTog(p,obj,after){p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk&&obj.hasOwnProperty(b.dataset.sk)){const v=b.dataset.sv;obj[b.dataset.sk]=/^\d+$/.test(v)?+v:v;p.querySelectorAll(`[data-sk="${b.dataset.sk}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));if(after)after(b.dataset.sk);}
  if(b.dataset.tg&&obj.hasOwnProperty(b.dataset.tg)){obj[b.dataset.tg]=!obj[b.dataset.tg];b.setAttribute('aria-pressed',obj[b.dataset.tg]);if(after)after(b.dataset.tg);}});}
 /* premier lancement */
-function openOnboarding(){const old=migrateOld();openSheet(`<div data-nodismiss></div><span class="eyebrow">Bienvenue · 1 minute</span><h2 style="font-size:30px">Feu vert</h2><p class="hint" style="margin:0">L’appli qui écoute ton corps avant chaque séance. Quelques réglages, tout reste sur ce téléphone.${old?' <b style="color:var(--greenI)">Tes données de l’ancienne appli ont été reprises ('+old+').</b>':''}</p>
- ${profileForm()}
+function openOnboarding(){const old=migrateOld();openSheet(`<div data-nodismiss></div><span class="eyebrow">Bienvenue · 1 minute</span><h2 style="font-size:30px">Feu vert</h2><p class="hint" style="margin:0">L’appli qui écoute ton corps avant chaque séance. Quelques réglages, à remplir une seule fois : tout reste sur ce téléphone.${old?' <b style="color:var(--greenI)">Tes données de l’ancienne appli ont été reprises ('+old+').</b>':''}</p>
+ ${profileForm(true)}
  ${segRow('startW','Ton point de départ',[[1,'Je débute'],[5,'Je reprends déjà'],[9,'Je suis rodé']],store.get('ob_sw',1))}
  ${tg('bikeOK','Le kiné a validé le vélo',bikeOK(),'sinon il reste verrouillé')}
  ${tg('cycleOn','Suivre mes règles dans le scan',P.cycleOn,'facultatif, pour adapter les jours de crampes')}
  <button class="cta" id="obOk">C’est parti</button>`,p=>{const o={startW:store.get('ob_sw',old?5:1),bikeOK:bikeOK(),cycleOn:P.cycleOn};
   bindSegTog(p,P);bindSegTog(p,o);p.addEventListener('click',e=>{if(e.target.id!=='obOk')return;if(!readProfileForm())return;
-   if(!P.trainer)P.velo=0;P.cycleOn=o.cycleOn;P.done=true;saveP();store.set('bikeOK',!!o.bikeOK);store.set('start',addD(monday(today()),-7*((o.startW||1)-1)));applyKb();closeSheet();renderToday();toast('C’est parti. Commence par le scan du jour.');});});}
+   if(!P.trainer)P.velo=0;P.cycleOn=o.cycleOn;P.done=true;saveP();store.set('onboarded',true);store.set('bikeOK',!!o.bikeOK);store.set('start',addD(monday(today()),-7*((o.startW||1)-1)));applyKb();closeSheet();renderToday();toast('C’est parti. Commence par le scan du jour.');});});}
 /* reprise de l'ancienne appli (même site, clés « hdc: ») */
 function migrateOld(){if(store.get('migrated',false))return '';let n=[];const g=k=>{try{const v=localStorage.getItem('hdc:'+k);return v==null?null:JSON.parse(v);}catch(e){return null;}};
  try{const pr=g('profile');if(pr){Object.assign(P,{sexe:pr.sexe||P.sexe,age:pr.age||P.age,taille:pr.taille||P.taille,cible:pr.cible||P.cible,mus:pr.mus||P.mus,velo:pr.velo!=null?pr.velo:P.velo,momMus:pr.momMus||P.momMus,momVelo:pr.momVelo||P.momVelo,kb:pr.kb!=null?pr.kb:P.kb,trx:pr.trx!==false,bandes:pr.bandes!==false,trainer:pr.trainer!==false});n.push('profil');}
@@ -1100,7 +1100,8 @@ function downloadIcs(){const BY=['MO','TU','WE','TH','FR','SA','SU'],now=new Dat
 /* ---- démarrage ---- */
 applyKb();
 showTab('today');
-if(!P.done)setTimeout(openOnboarding,300);
+if(!P.done&&!store.get('onboarded',false)&&!LOG().length)setTimeout(openOnboarding,300);
+else if(!P.done){P.done=true;saveP();}
 else if(/#go/.test(location.hash)){const m=todayMain();if(m.kind==='mus')startSession(m.t);else if(m.kind==='V'||m.kind==='X'||m.kind==='R')startSession(m.kind);}
 else if(/#scan/.test(location.hash))setTimeout(openScan,200);
 else if(/#medit/.test(location.hash))showTab('medit');
