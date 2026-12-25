@@ -1,0 +1,14 @@
+<workout_file>
+  <author>Sport</author>
+  <name>Sport P20 - Reprise 20 min</name>
+  <description>Deuxieme sortie. Trois blocs tres faciles. Cadence 85-90, assis.</description>
+  <sportType>bike</sportType>
+  <tags><tag name="Reprise"/><tag name="Sport"/></tags>
+  <workout>
+    <Warmup Duration="240" PowerLow="0.40" PowerHigh="0.48" Cadence="85"><textevent timeoffset="5" message="Echauffement : resistance minimale, le genou se reveille"/></Warmup>
+    <SteadyState Duration="300" Power="0.52" Cadence="88"><textevent timeoffset="5" message="Bloc 1/3 : Tu dois pouvoir parler sans effort"/></SteadyState>
+    <SteadyState Duration="300" Power="0.55" Cadence="90"><textevent timeoffset="5" message="Bloc 2/3 : Genou au-dessus de 3 sur 10 : tu arretes"/></SteadyState>
+    <SteadyState Duration="180" Power="0.52" Cadence="90"><textevent timeoffset="5" message="Bloc 3/3 : Buste relache, genoux dans l axe des pieds"/></SteadyState>
+    <Cooldown Duration="180" PowerLow="0.46" PowerHigh="0.36" Cadence="85"><textevent timeoffset="5" message="Retour au calme. Bois, puis etire les mollets"/></Cooldown>
+  </workout>
+</workout_file>

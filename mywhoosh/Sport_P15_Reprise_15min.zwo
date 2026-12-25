@@ -1,0 +1,13 @@
+<workout_file>
+  <author>Sport</author>
+  <name>Sport P15 - Reprise 15 min</name>
+  <description>Premiere sortie. Resistance tres faible, tu parles sans effort. Cadence 85-90, assis.</description>
+  <sportType>bike</sportType>
+  <tags><tag name="Reprise"/><tag name="Sport"/></tags>
+  <workout>
+    <Warmup Duration="180" PowerLow="0.38" PowerHigh="0.46" Cadence="85"><textevent timeoffset="5" message="Echauffement : resistance minimale, le genou se reveille"/></Warmup>
+    <SteadyState Duration="300" Power="0.50" Cadence="88"><textevent timeoffset="5" message="Bloc 1/2 : Tu dois pouvoir parler sans effort"/></SteadyState>
+    <SteadyState Duration="240" Power="0.52" Cadence="90"><textevent timeoffset="5" message="Bloc 2/2 : Genou au-dessus de 3 sur 10 : tu arretes"/></SteadyState>
+    <Cooldown Duration="180" PowerLow="0.46" PowerHigh="0.36" Cadence="85"><textevent timeoffset="5" message="Retour au calme. Bois, puis etire les mollets"/></Cooldown>
+  </workout>
+</workout_file>
