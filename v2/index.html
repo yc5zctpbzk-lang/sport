@@ -1149,9 +1149,9 @@ let setOpen=null;
 function groupSettings(p){const G={},top=[];let cur=null;[...p.children].forEach(n=>{if(n.tagName==='H3'){cur=n.textContent.trim();G[cur]=[];n.remove();}else if(cur)G[cur].push(n);else top.push(n);});
  const id=x=>p.querySelector('#'+x),pick=(arr,f)=>{const i=arr.findIndex(f);return i<0?null:arr.splice(i,1)[0];};
  const nom=pick(top,n=>n.querySelector&&n.querySelector('#sNom')),nomH=nom?pick(top,n=>/ancien nom/.test(n.textContent)&&n.tagName==='SPAN'):null,df=pick(top,n=>n.id==='difBox'),qz=pick(top,n=>n.id==='sQuiz'),qzH=qz?pick(top,n=>/recalcule/.test(n.textContent)&&n.tagName==='SPAN'):null;
- const prof=G['Toi et ta semaine']||[],dg=pick(prof,n=>n.id==='sDiag'),pf=pick(prof,n=>n.id==='sPref'),sv=G['Sauvegarde']||[],ver=pick(sv,n=>/Version du/.test(n.textContent));
+ const prof=G['Toi et ta semaine']||[],dg=pick(prof,n=>n.id==='sDiag'),wp=pick(prof,n=>n.id==='sWipe'),pf=pick(prof,n=>n.id==='sPref'),sv=G['Sauvegarde']||[],ver=pick(sv,n=>/Version du/.test(n.textContent));
  const sc=Object.keys(G).find(k=>/^Raccourci/.test(k));
- const S=[['Mon profil et mon matériel','âge, poids, jours, équipement',[df,qz,qzH,...prof]],['Ce qui m’est permis','vélo et exercices des jambes',G['Autorisé pour toi']],P.trainer?['Vélo','FTP et séances MyWhoosh',G['Vélo']]:null,['Voix et sons','coach vocal, bips',G['Coach vocal']],['Rappels','agenda',G['Rappels']],G['Cycle']?['Cycle','règles et symptômes',G['Cycle']]:null,['Sauvegarde',bkTxt(),sv],['Avancé','nom, raccourci, diagnostic',[nom,nomH,...(G['Parcours']||[]),...(G[sc]||[]),pf,dg]]].filter(Boolean);
+ const S=[['Mon profil et mon matériel','âge, poids, jours, équipement',[df,qz,qzH,...prof]],['Ce qui m’est permis','vélo et exercices des jambes',G['Autorisé pour toi']],P.trainer?['Vélo','FTP et séances MyWhoosh',G['Vélo']]:null,['Voix et sons','coach vocal, bips',G['Coach vocal']],['Rappels','agenda',G['Rappels']],G['Cycle']?['Cycle','règles et symptômes',G['Cycle']]:null,['Sauvegarde',bkTxt(),sv],['Avancé','nom, raccourci, diagnostic, tout effacer',[nom,nomH,...(G['Parcours']||[]),...(G[sc]||[]),pf,dg,wp]]].filter(Boolean);
  S.forEach(([t,u,L])=>{const d=document.createElement('details');d.className='card';d.dataset.set=t;if(setOpen===t)d.open=true;d.innerHTML='<summary><span><b>'+t+'</b><br><span class="xs mut">'+u+'</span></span></summary>';(L||[]).filter(Boolean).forEach(n=>d.append(n));d.addEventListener('toggle',()=>{if(d.open)setOpen=t;else if(setOpen===t)setOpen=null;});p.append(d);});if(ver)p.append(ver);}
 function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,autoCount:P.autoCount,sound:P.sound,chaise:!!K.chaise,squat:!!K.squat,pont:!!K.pont,clam:!!K.clam,slr:!!K.slr,mollets:!!K.mollets};
  const url=location.href.split('#')[0];
@@ -1161,7 +1161,7 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
  <label class="f">Nom de l’appli<input type="text" id="sNom" maxlength="20" autocomplete="off" placeholder="${store.get('mine',1)?'Cap 82':'Mon cap'}" value="${esc(store.get('nom',''))}"></label><span class="xs mut">Affiché dans l’appli et l’agenda. L’icône déjà installée garde son ancien nom.</span>
  <span class="small b mut">Ton objectif</span><div class="seg">${Object.entries({bouger:"Bouger",affiner:"M’affiner",poids:"Poids"}).map(([k,l])=>`<button data-but="${k}" aria-pressed="${butOf()===k}">${l}</button>`).join("")}</div>
  <h3 style="font-size:18px">Toi et ta semaine</h3>${profileForm()}<button class="cta" id="sSaveP">Enregistrer le profil</button>
- ${Object.keys(store.get('pref',{})).length?`<button class="ghost" id="sPref">Oublier mes remplacements d’exercices (${Object.keys(store.get('pref',{})).length})</button>`:''}<button class="ghost" id="sDiag">Vérifier mon téléphone</button>
+ ${Object.keys(store.get('pref',{})).length?`<button class="ghost" id="sPref">Oublier mes remplacements d’exercices (${Object.keys(store.get('pref',{})).length})</button>`:''}<button class="ghost" id="sDiag">Vérifier mon téléphone</button><button class="ghost" id="sWipe" style="color:#9B2C1F">Tout effacer et recommencer</button>
  <h3 style="font-size:18px">Autorisé pour toi</h3>${tg('bikeOK','Vélo (home trainer)',o.bikeOK)}${KNE.map(k=>tg(k,EX[k].name,o[k],'jambes')).join('')}
  <h3 style="font-size:18px">Vélo</h3><label class="f">FTP (watts) · test toutes les 6 semaines<input type="number" inputmode="numeric" id="sFtp" value="${store.get('ftp','')||''}" placeholder="après ton premier test MyWhoosh"></label><a class="ghost" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="../mywhoosh/Seances_MyWhoosh_Sport.zip" download>Télécharger les 10 séances MyWhoosh</a><button class="ghost" id="sSaveFtp">Enregistrer la FTP</button><span class="xs mut">Les séances MyWhoosh sont en % de FTP : elles se recalent toutes seules.</span>
  ${P.sexe==='f'?'<h3 style="font-size:18px">Cycle</h3>'+tg('cycleOn','Suivre mes règles dans le scan',o.cycleOn):''}${P.cycleOn?`<div class="grid2"><label class="f">Début des dernières règles<input type="date" id="sLp" value="${P.lastPeriod||''}"></label><label class="f">Durée du cycle (jours)<input type="number" id="sCl" value="${P.cycleLen||28}"></label></div>`:''}
@@ -1170,7 +1170,7 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
  <h3 style="font-size:18px">Rappels</h3>${remindersBlock()}
  <h3 style="font-size:18px">${PLAT.android?'Raccourcis':'Raccourci Siri'}</h3>${shortcutBlock(url)}<div class="row"><input type="text" readonly value="${esc(url)}#go" id="sUrl" aria-label="Adresse de la séance du jour"><button class="ghost" style="width:auto" id="sCopyUrl">Copier</button></div>
  <h3 style="font-size:18px">Sauvegarde</h3><p class="hint" style="margin:0">Tes données ne vivent que sur ce téléphone. Enregistre une copie dans Fichiers › iCloud Drive chaque dimanche : ${bkTxt()}. Elle contient aussi tes photos.</p><div class="grid2"><button class="ghost" id="sExp">Enregistrer une copie</button><label class="ghost" style="display:grid;place-items:center">Importer<input type="file" accept="application/json,.json" id="sImp" hidden></label></div>
- <p class="xs mut" style="margin:0">Version du 25/12 17:44. Silhouettes adaptées de MuscleMap (licence MIT). Cap 82 est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
+ <p class="xs mut" style="margin:0">Version du 25/12 17:48. Silhouettes adaptées de MuscleMap (licence MIT). Cap 82 est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
   groupSettings(p);
   bindSegTog(p,P,k=>{if(k==='mus'||k==='velo'){P.jours=null;}});bindSegTog(p,o,k=>{if(k==='bikeOK')store.set('bikeOK',o.bikeOK);if(KNE.includes(k)){const KK=kneeOK();KK[k]=o[k];store.set('kneeOK',KK);}
    if(k==='cycleOn'){P.cycleOn=o.cycleOn;saveP();openSettings();}if(k==='autoCount'||k==='sound'){P[k]=o[k];saveP();}});
@@ -1191,6 +1191,18 @@ async function readPhotos(){try{const db=await idb();return await new Promise(r=
 function prepBackup(){readPhotos().then(x=>{PHC=x;});}
 const bkDays=()=>{const l=store.get('lastBackup',null);return l?Math.round((dparse(today())-dparse(l))/864e5):null;};
 const bkTxt=()=>{const n=bkDays();return n==null?'aucune copie pour l’instant':n===0?'dernière copie aujourd’hui':n===1?'dernière copie hier':'dernière copie il y a '+n+' jours';};
+/* remise à zéro complète : copie proposée, puis deux gestes pour confirmer */
+function openWipe(){const n=LOG().length,m=store.get('meas',[]).length,f=(PHC||[]).length,pl=(x,t)=>x+' '+t+(x>1?'s':'');
+ openSheet(`<h2 style="font-size:28px">Tout effacer ?</h2><p style="margin:0;font-size:16px;line-height:1.5">L’appli redevient comme au premier jour, sur cet appareil seulement. Tu perds ${[pl(n,'séance'),pl(m,'mesure'),f?pl(f,'photo'):''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' et $1')}, tes réponses et tes réglages.</p>
+ <div class="alert"><b>Juste changer de programme ?</b> Touche plutôt « Refaire mon questionnaire » : ton historique reste.<button class="ghost" id="wpQ" style="margin-top:10px">Refaire mon questionnaire</button></div>
+ <div class="card"><b>D’abord, garde une copie</b><span class="small mut" id="wpT">${bkTxt().replace(/^./,c=>c.toUpperCase())}. Elle permet de tout retrouver.</span><button class="ghost" id="wpS">Enregistrer une copie</button></div>
+ <label style="display:flex;gap:12px;align-items:center;min-height:48px;font-size:15px;font-weight:600"><input type="checkbox" id="wpC" style="width:24px;height:24px;flex:none">J’ai compris que c’est définitif</label>
+ <button class="cta" id="wpGo" disabled style="background:#9B2C1F;opacity:.4">Tout effacer</button><button class="ghost" id="wpX" style="min-height:52px">Annuler</button>`,p=>{p.onclick=null;p.onchange=null;
+  $('#wpX').onclick=openSettings;$('#wpQ').onclick=()=>openQuiz(false);$('#wpS').onclick=()=>exportData(()=>{const t=$('#wpT');if(t)t.textContent='Copie enregistrée.';});
+  $('#wpC').onchange=e=>{const g=$('#wpGo');g.disabled=!e.target.checked;g.style.opacity=e.target.checked?1:.4;};
+  $('#wpGo').onclick=async()=>{const g=$('#wpGo');if(g.disabled)return;g.disabled=true;try{const db=await idb();await new Promise(r=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').clear();t.oncomplete=t.onerror=t.onabort=r;});}catch(x){}
+   Object.keys(localStorage).filter(k=>k.startsWith('fv:')).forEach(k=>localStorage.removeItem(k));location.replace(location.href.split('#')[0]);};});}
+document.addEventListener('click',e=>{if(e.target.closest('#sWipe'))openWipe();});
 function exportData(after){const o={app:'feu-vert',v:2,date:new Date().toISOString(),data:{},photos:PHC};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('fv:'))o.data[k]=localStorage.getItem(k);}
  const blob=new Blob([JSON.stringify(o)],{type:'application/json'}),name='cap-82-'+today()+'.json';let file=null;try{file=new File([blob],name,{type:'application/json'});}catch(e){}
  const done=()=>{store.set('lastBackup',today());toast('Copie enregistrée.');if(after)after();};
@@ -1662,7 +1674,7 @@ async function openDiag(){openSheet('<h2 style="font-size:26px">Contrôle en cou
   if(b.id==='dgC')navigator.clipboard.writeText(nomApp()+' · version '+APPV+'\n'+navigator.userAgent+'\n'+o.map(x=>ic(x[1])+' '+x[0]+(x[2]?' : '+x[2]:'')).join('\n')).then(()=>toast('Copié : colle-le dans la conversation.'),()=>toast('Copie impossible ici.'));
   if(b.id==='dgX'){$('#panel').onclick=null;closeSheet();}};}
 document.addEventListener('click',e=>{if(e.target.closest('#sDiag'))openDiag();});
-const APPV='25/12 17:44';
+const APPV='25/12 17:48';
 
 
 /* ================= démonstrations animées (dessins originaux) ================= */
