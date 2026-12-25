@@ -34,3 +34,7 @@ Scope of this license:
   maintainer's own prompts) and manually edited. They are released under MIT as
   well — free to use, copy, modify, and redistribute. See ASSET_PROVENANCE.md
   for details.
+
+
+Mots de l'écran de bienvenue : tracés adaptés de la police Hershey Script.
+The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U.S. National Bureau of Standards. The format of the Font data in this distribution was originally created by James Hurt, Cognition, Inc.
