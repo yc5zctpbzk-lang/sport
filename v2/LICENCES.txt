@@ -38,3 +38,8 @@ Scope of this license:
 
 Mots de l'écran de bienvenue : tracés adaptés de la police Hershey Script.
 The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U.S. National Bureau of Standards. The format of the Font data in this distribution was originally created by James Hurt, Cognition, Inc.
+
+
+Voix enregistrées (dossier voix/), produites avec Piper (https://github.com/OHF-Voice/piper1-gpl).
+- Voix féminine : modèle fr_FR-siwis, d'après le corpus SIWIS French Speech Synthesis Database (University of Edinburgh), licence CC BY 4.0.
+- Voix masculines : modèle fr_FR-upmc, d'après le corpus UPMC Pierre (https://github.com/marytts/upmc-pierre-data), licence CC BY-SA 4.0. Hauteur et vitesse modifiées pour Sam, Max et Sergent Grogne. Ces fichiers audio sont diffusés sous la même licence CC BY-SA 4.0.
