@@ -898,7 +898,7 @@ function enterStep(){const s=cur();if(!s)return finish();PL.t0=Date.now();PL.sai
  voiceEnter(s);render();}
 function voiceEnter(s){const e=s.ex&&EX[s.ex];
  if(s.k==='more'){PL.tours=s.n;const B=defBest(PL.meta.ch);if(B&&s.n>B)csay(s.n+' tours. '+coach().rec);else say(s.n+' tours. Encore un, ou on s’arrête là ?');}
- else if(s.k==='intro'){csay(s.txt);vxLoad('g_'+gender());}
+ else if(s.k==='intro'){csay(s.txt);vxLoad('g_'+guide());}
  else if(s.k==='timed')say(s.name+'. '+s.tip);
  else if(s.k==='trans'){if(s.short)say(e.name);else say((PL.i<4?'':'Exercice suivant. ')+e.name+'. '+firstSentence(e.setup));}
  else if(s.k==='reps'){const T=s.r;say((s.side?'Côté '+s.side+'. ':'')+'Série '+s.set+'. '+T[0]+' à '+T[1]+' répétitions.'+(s.tempo==='lent'?' Trois secondes à la descente.':''));}
@@ -1218,7 +1218,7 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
  <h3 style="font-size:18px">Rappels</h3>${remindersBlock()}
  <h3 style="font-size:18px">${PLAT.android?'Raccourcis':'Raccourci Siri'}</h3>${shortcutBlock(url)}<div class="row"><input type="text" readonly value="${esc(url)}#go" id="sUrl" aria-label="Adresse de la séance du jour"><button class="ghost" style="width:auto" id="sCopyUrl">Copier</button></div>
  <h3 style="font-size:18px">Sauvegarde</h3><p class="hint" style="margin:0">Tes données ne vivent que sur ce téléphone. Enregistre une copie dans Fichiers › iCloud Drive chaque dimanche : ${bkTxt()}. Elle contient aussi tes photos.</p><div class="grid2"><button class="ghost" id="sExp">Enregistrer une copie</button><label class="ghost" style="display:grid;place-items:center">Importer<input type="file" accept="application/json,.json" id="sImp" hidden></label></div>
- <p class="xs mut" style="margin:0">Version du 26/12 14:38. Silhouettes adaptées de MuscleMap (licence MIT). Cap 82 est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
+ <p class="xs mut" style="margin:0">Version du 26/12 15:45. Silhouettes adaptées de MuscleMap (licence MIT). Cap 82 est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
   groupSettings(p);
   bindSegTog(p,P,k=>{if(k==='mus'||k==='velo'){P.jours=null;}});bindSegTog(p,o,k=>{if(k==='bikeOK')store.set('bikeOK',o.bikeOK);if(KNE.includes(k)){const KK=kneeOK();KK[k]=o[k];store.set('kneeOK',KK);}
    if(k==='cycleOn'){P.cycleOn=o.cycleOn;saveP();openSettings();}if(k==='autoCount'||k==='sound'){P[k]=o[k];saveP();}});
@@ -1737,7 +1737,7 @@ async function openDiag(){openSheet('<h2 style="font-size:26px">Contrôle en cou
   if(b.id==='dgC')navigator.clipboard.writeText(nomApp()+' · version '+APPV+'\n'+navigator.userAgent+'\n'+o.map(x=>ic(x[1])+' '+x[0]+(x[2]?' : '+x[2]:'')).join('\n')).then(()=>toast('Copié : colle-le dans la conversation.'),()=>toast('Copie impossible ici.'));
   if(b.id==='dgX'){$('#panel').onclick=null;closeSheet();}};}
 document.addEventListener('click',e=>{if(e.target.closest('#sDiag'))openDiag();});
-const APPV='26/12 14:38';
+const APPV='26/12 15:45';
 
 
 /* ================= démonstrations animées (dessins originaux) ================= */
@@ -2140,7 +2140,7 @@ function openTrain(){const draw=()=>{const L=perAll().filter(p=>p.b>=today()),q=
  openSheet('');draw();const p=$('#panel');['barre','momVelo'].forEach(k=>{if(!P.hasOwnProperty(k))P[k]=k==='barre'?false:'matin';});
  p.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset,y=p.scrollTop,re=()=>{draw();p.scrollTop=y;};
   if(D.tj!=null){const j=+D.tj;let J=(P.jours||[]).slice();if(J.includes(j)){if(J.length<=2)return toast('Garde au moins 2 jours.');J=J.filter(x=>x!==j);}else{if(J.length>=6)return toast('Un jour de repos par semaine, au moins.');J.push(j);}P.jours=J.sort((u,v)=>u-v);const W=store.get('wk',{});Object.keys(W).forEach(k=>{if(k>=monday(today()))delete W[k];});store.set('wk',W);syncDays();saveP();repReflow();return re();}
-  if(D.co){P.coach=D.co;saveP();re();VO=null;vxLoad('g_'+gender());return csay(coach().day[0],null,1);}if(b.id==='coPlay')return csay(coach().day[Math.floor(Math.random()*coach().day.length)],null,1);
+  if(D.co){P.coach=D.co;saveP();re();VO=null;vxLoad('g_'+guide());return csay(coach().day[0],null,1);}if(b.id==='coPlay')return csay(coach().day[Math.floor(Math.random()*coach().day.length)],null,1);
   if(D.sk){if(D.sk==='dur'){const q=quiz();q.dur=+D.sv;store.set('quiz',q);}else{P[D.sk]=/^\d+$/.test(D.sv)?+D.sv:D.sv;saveP();if(D.sk==='kb')applyKb();}return re();}
   if(D.tg){P[D.tg]=!P[D.tg];if(D.tg==='trainer'&&P.trainer&&quiz()&&quiz().a.velo===-1)store.set('bikeOK',rideNow()<4&&!quiz().lock);if(P.jours)syncDays();else if(!P.trainer)P.velo=0;saveP();return re();}
   if(b.id==='trPer'){p.onclick=null;return openPer();}if(b.id==='trPain'){p.onclick=null;return openQuiz(false);}
@@ -2153,15 +2153,15 @@ const COACH=[
  day:['Tu es là, et c’est déjà le plus dur de fait.','Va à ton rythme : c’est la régularité qui te change.','Les prochaines minutes sont rien que pour toi.','Respire, relâche les épaules, et avance un pas après l’autre.','Ton corps retient chaque séance, même les petites.','Pas besoin d’être en forme pour commencer. Il suffit de commencer.','Aujourd’hui, on ne cherche pas l’exploit. On construit.','Une séance simple vaut mieux qu’une séance parfaite jamais faite.','La motivation va et vient. Toi, tu es là.','Le progrès est discret, mais il est en route.','Garde un peu d’énergie en réserve : tu auras envie de revenir.','Accorde-toi la patience que tu aurais avec quelqu’un que tu aimes.'],
  first:'Première séance. Tu y es, et je suis avec toi du début à la fin.',back:'Ça fait plaisir de te revoir. On reprend tranquillement, sans rien rattraper.',low:'Fais moins aujourd’hui, ça compte autant.',red:'Aujourd’hui, prendre soin de toi, c’est ralentir.',mile:n=>'Ta '+n+'e séance. Regarde tout le chemin déjà fait.',
  end:['Quelle belle séance, tout en légèreté.','C’était juste ce qu’il fallait. Bravo à toi.','C’était exigeant, et tu as tenu jusqu’au bout. Repose-toi bien.','Tu as beaucoup donné. Maintenant, le plus utile, c’est le repos.'],pain:'Merci de l’avoir noté. On va ménager cet endroit ensemble.',badge:'Tu l’as mérité, savoure-le.',rec:'Un nouveau record, et tout en douceur. Bravo.'},
-{id:'sam',n:'Sam',t:'Le pote qui blague',bg:'#FFE0A8',r:1.02,p:1.08,
+{id:'sam',n:'Sam',t:'La copine qui blague',bg:'#FFE0A8',r:1.02,p:1.08,
  day:['Le canapé te passe le bonjour. Il attendra.','On y va avant que ton cerveau trouve une excuse.','Échauffement, séance, douche, gloire. Dans cet ordre.','Promis, dans une demi-heure tu auras le sourire.','Tes baskets avaient l’air de s’ennuyer.','Petit plan simple : on bouge, puis on mange.','Personne n’a jamais regretté une séance. Une raclette, parfois.','Le plus lourd aujourd’hui, c’était d’ouvrir l’appli.','La gravité est en forme. Toi aussi, on dirait.','On compte ensemble. Enfin, surtout moi.','Si on te demande, tu t’entraînes pour porter toutes les courses en un voyage.','Allez, on fait transpirer le tapis.'],
  first:'Première séance ! Le tapis et moi, on t’attendait.',back:'Tiens, une tête connue ! On redémarre en première, pas en cinquième.',low:'Mode économie d’énergie activé. On fait petit, et c’est très bien.',red:'Aujourd’hui, ton super-pouvoir, c’est la sieste.',mile:n=>n+' séances. On va devoir te donner la clé de la salle.',
- end:['Trop facile. Tu triches ou tu progresses ?','Propre. Ta technique m’a mis sous le charme.','Ça piquait, hein ? Tu as bien mérité ton dessert.','Ouh là. Hydrate-toi, assieds-toi, et raconte ça à quelqu’un.'],pain:'Bon, celui-là, on ne le chatouille plus. On allège.',badge:'Et hop, un de plus pour la vitrine.',rec:'Record battu ! L’ancien toi est un peu vexé.'},
+ end:['Trop facile. Tu triches ou tu progresses ?','Propre. Ta technique m’a mise sous le charme.','Ça piquait, hein ? Tu as bien mérité ton dessert.','Ouh là. Hydrate-toi, assieds-toi, et raconte ça à quelqu’un.'],pain:'Bon, celui-là, on ne le chatouille plus. On allège.',badge:'Et hop, un de plus pour la vitrine.',rec:'Record battu ! L’ancien toi est un peu vexé.'},
 {id:'alex',n:'Alex',t:'Calme et direct',bg:'#CFDDF7',r:.96,p:1,
  day:['Le plan est clair. On le suit, série par série.','Un objectif aujourd’hui : des gestes propres.','Tu connais la suite. Commence par la première série.','Rien à prouver, juste une séance à faire.','Concentre-toi sur le mouvement, le reste suivra.','Deux répétitions en réserve à chaque série. C’est la règle.','La régularité fait le travail. Aujourd’hui, tu l’entretiens.','Respire, place-toi, exécute.','Une séance de plus dans la bonne direction.','Le repos fait partie de la séance. Prends-le en entier.','Pas de vitesse. Du contrôle.','On fait ce qui est prévu, ni plus ni moins.'],
  first:'Première séance. Elle sert de point de départ, rien d’autre.',back:'Bon retour. On repart un cran plus bas, c’est prévu.',low:'Moins de volume, même qualité.',red:'Signal rouge. On récupère aujourd’hui, c’est la bonne décision.',mile:n=>n+' séances. Le résultat vient de là.',
  end:['Facile : la suite sera ajustée.','Bon dosage. C’est exactement la zone visée.','Séance dure. Note-le, dors bien, on adapte.','Très dur. La récupération devient la priorité.'],pain:'Information notée. On allège cette zone.',badge:'Objectif atteint.',rec:'Nouveau record, gestes tenus. Bien joué.'},
-{id:'max',n:'Max',t:'Exigeant',bg:'#F6C3B4',r:1.03,p:.94,
+{id:'max',n:'Max',t:'Exigeante',bg:'#F6C3B4',r:1.03,p:.94,
  day:['Pas de série bâclée. Propre, ou tu la refais.','Tu as dit que tu le ferais. On y est.','Je veux de la qualité du premier au dernier geste.','Le téléphone sert à me lire. À rien d’autre.','Tu vaux mieux qu’une séance à moitié faite.','Concentration maximale. Le reste attendra.','La dernière série compte autant que la première.','Tiens ta ligne, tiens ton rythme, tiens parole.','Pas besoin d’envie. Il faut de la méthode.','Montre-moi une exécution impeccable.','On ne négocie pas avec la technique.','Tu veux progresser ? Alors on s’applique.'],
  first:'Première séance. J’attends de l’application, pas des records.',back:'Te revoilà. On reprend plus léger, et on le fait sérieusement.',low:'Tu lèves le pied. C’est aussi ça, être sérieux.',red:'Repos. S’entraîner dans cet état serait une erreur, et on ne fait pas d’erreur.',mile:n=>n+' séances. Ça, c’est de la constance. Continue.',
  end:['Facile ? Parfait. On montera la barre.','C’est le niveau que j’attends. Bien.','Dur, et terminé. C’est comme ça qu’on avance.','Tu as donné beaucoup. Récupère avec autant de sérieux.'],pain:'Stop sur cette zone. On s’adapte, on ne force jamais dessus.',badge:'Mérité. Le suivant est déjà en vue.',rec:'Record battu, et proprement. Je valide.'},
@@ -2170,16 +2170,16 @@ const COACH=[
  first:'Une recrue ! Première séance. Applique-toi, je regarde.',back:'Ah, quand même ! Je ne m’inquiétais pas. Pas du tout. Reprise en douceur, c’est un ordre.',low:'Ordre du jour : ralentir. Non négociable.',red:'Repos immédiat. Un bon soldat récupère. Rompez.',mile:n=>n+' séances. Pas mal du tout. Ne le répète à personne.',
  end:['Facile, hein ? J’en prends bonne note.','Correct. De ma part, c’est un discours.','Tu as grogné plus fort que moi. Respect.','Assez pour aujourd’hui. Va boire, va dormir. C’est un ordre.'],pain:'Halte. Sur une douleur, on ne joue pas au héros. On allège.',badge:'Une décoration. Tiens-toi droit.',rec:'Record battu. J’ai une poussière dans l’œil.'}];
 const coach=()=>COACH.find(c=>c.id===P.coach)||COACH[0];
-COACH.forEach(c=>{c.g=c.id==='lou'?'f':'m';});
+COACH.forEach(c=>{c.g=/lou|sam|max/.test(c.id)?'f':'m';});
 /* une fois : la voix qui guide suit le coach, sauf si la voix masculine avait été choisie */
 if(!store.get('vxAuto',0)){store.set('vxAuto',1);if(P.voice!=='m'){P.voice='auto';if(quiz())saveP();}}
 const csay=(t,c,w)=>{c=c||coach();say(t,{rate:c.r,pitch:c.p,who:c.id,wait:w});};
 /* visages dessinés pour l'appli */
 function cface(id,z){const c=COACH.find(x=>x.id===id),K='#2B211C',sk={lou:'#F2C6A4',sam:'#B97A52',alex:'#E3B08C',max:'#8D5A3B',serg:'#EDB99A'}[id],ln=(d,w)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w||2.4}" stroke-linecap="round" stroke-linejoin="round"/>`,eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${K}"/>`,head=`<path d="M12 64c2-9 10-12 20-12s18 3 20 12z" fill="${{lou:'#2E8B68',sam:'#D9822B',alex:'#3A5FA8',max:'#B4452F',serg:'#5B6040'}[id]}"/><rect x="27" y="44" width="10" height="12" rx="4" fill="${sk}"/><ellipse cx="32" cy="33" rx="14.5" ry="16" fill="${sk}"/>`;
  const F={lou:`<circle cx="32" cy="10" r="7" fill="#7A3E22"/><path d="M15 38C11 16 22 11 32 11s21 5 17 27c-1-9-5-14-10-16-6 4-15 4-18 3-3 3-5 7-6 13z" fill="#7A3E22"/>${ln('M23 34q3-3.5 6 0M35 34q3-3.5 6 0')}${ln('M26 41q6 5.5 12 0')}<circle cx="21.500" cy="39" r="2.6" fill="#E9967A" opacity=".55"/><circle cx="42.500" cy="39" r="2.6" fill="#E9967A" opacity=".55"/>`,
- sam:`<g fill="#241812"><circle cx="20" cy="21" r="6.500"/><circle cx="26" cy="15.500" r="7"/><circle cx="34" cy="14" r="7"/><circle cx="42" cy="18" r="6.500"/><circle cx="46" cy="25" r="4.500"/><circle cx="18" cy="27" r="4"/></g>${eye(26,33)}${ln('M35 33.500q3-2.500 6 0')}${ln('M23 28q3-2 6-.5M35 27q3-2 6 0',2)}<path d="M25 40q7 9 14 0z" fill="#fff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`,
+ sam:`<g fill="#241812"><circle cx="15" cy="30" r="7"/><circle cx="16" cy="39" r="6.500"/><circle cx="49" cy="30" r="7"/><circle cx="48" cy="39" r="6.500"/><circle cx="18" cy="21" r="7"/><circle cx="25" cy="15" r="7.500"/><circle cx="34" cy="13" r="7.500"/><circle cx="43" cy="17" r="7.500"/><circle cx="47" cy="23" r="6"/></g><ellipse cx="32" cy="34" rx="13.500" ry="14.500" fill="${sk}"/>${eye(26,33)}${ln('M35 33.500q3-2.500 6 0')}${ln('M23 28q3-2 6-.5M35 27q3-2 6 0',2)}<path d="M25 40q7 9 14 0z" fill="#fff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><circle cx="17.500" cy="44" r="2.600" fill="none" stroke="#F2B632" stroke-width="1.800"/><circle cx="46.500" cy="44" r="2.600" fill="none" stroke="#F2B632" stroke-width="1.800"/>`,
  alex:`<path d="M16 32C14 17 23 13 33 13s17 6 15 19c-2-6-4-9-7-10-7 1-13 0-17-3-3 3-6 7-8 13z" fill="#4A4F58"/>${eye(26,34)}${eye(38,34)}<g fill="none" stroke="${K}" stroke-width="2"><circle cx="26" cy="34" r="5.300"/><circle cx="38" cy="34" r="5.300"/><path d="M31.300 34h1.400"/></g>${ln('M28 43.500h8')}`,
- max:`<path d="M17.500 27C17 16 24 13 32 13s15 3 14.500 14z" fill="#1B1512"/><path d="M17.300 24h29.400v5H17.300z" fill="#F3F1EC"/>${eye(26,36)}${eye(38,36)}${ln('M22 31.500l7 2M42 31.500l-7 2',2.8)}${ln('M27 43.500q5-1.800 10 0')}`,
+ max:`<path d="M44 12c10-2 15 6 13 15-1 7-4 10-8 12 3-8 1-16-5-20z" fill="#1B1512"/><path d="M17.200 29C15 15 24 11 33 11s16 5 14.500 18c-2-4-3-5-5-6-7 1-15 1-20-1-2 2-4 4-5.300 7z" fill="#1B1512"/><path d="M17.600 24.500h29v4.500H17.400z" fill="#F3F1EC"/>${eye(26,36)}${eye(38,36)}${ln('M22 32l7 1.500M42 32l-7 1.500',2.4)}${ln('M22.500 35l-1.500-1M41.500 35l1.500-1',1.6)}<path d="M27.500 43q4.500-1.500 9 0-4.500 3.500-9 0z" fill="#A8433A"/>`,
  serg:`<path d="M14 24c0-8 9-12 20-12 10 0 17 4 17 9 0 4-6 5-13 5z" fill="#4A5034"/><path d="M16 22h30v4.500H17z" fill="#363B26"/><circle cx="24" cy="18" r="2.600" fill="#E9B949"/>${eye(26,35)}${eye(38,35)}${ln('M21 29l8.500 3.500M43 29l-8.500 3.500',3.4)}<path d="M20 43c4-5 9-5 12-2 3-3 8-3 12 2-4 1-8 1-12-1.500C28 44 24 44 20 43z" fill="#8C8577"/>${ln('M29 47.500h6',2)}`};
  return `<svg width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;border-radius:50%"><rect width="64" height="64" fill="${c.bg}"/>${head}${F[id]}</svg>`;}
 const cBubble=(t,dark)=>`<div style="display:flex;gap:12px;align-items:center;text-align:left">${cface(coach().id,54)}<span style="flex:1;min-width:0"><span class="xs b" style="opacity:.7">${coach().n}</span><br><span style="font-size:16px;font-weight:600;line-height:1.35">${esc(t)}</span></span></div>`;
@@ -2192,9 +2192,11 @@ const coachPick=sel=>COACH.map((c,i)=>`<button data-o="coach" data-v="${c.id}" a
 const coachCard=()=>{const c=coach();return `<div class="card"><b>Mon coach</b><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${COACH.map(x=>`<button data-co="${x.id}" aria-label="${x.n}" aria-pressed="${x===c}" style="border:0;background:none;padding:3px;border-radius:50%;justify-self:center;line-height:0;box-shadow:${x===c?'0 0 0 3px var(--ink)':'none'}">${cface(x.id,50)}</button>`).join('')}</div><span><b>${c.n}</b> <span class="small mut">· ${c.t.toLowerCase()}</span><br><span class="small">« ${c.day[0]} »</span></span><button class="ghost" id="coPlay">Écouter</button></div>`;};
 /* ================= voix enregistrées ================= */
 /* un fichier par voix : 4 octets (taille de l'index), index JSON {phrase:[début,longueur]}, puis les sons mp3. Gardé sur l'appareil, donc disponible hors connexion. */
-const VXV={"c_alex": "7faa3e3c", "c_lou": "a4ca6da9", "c_max": "acac759c", "c_sam": "7c4f4db3", "c_serg": "fecf2079", "g_f": "a74fc8ed", "g_m": "28108171", "m_f": "0a46c6a7", "m_m": "e3f649a2"},VX={},vxKey=t=>String(t).replace(/[.\s]+$/,'').trim();
+const VXV={"c_alex": "e10c2583", "c_lou": "67180549", "c_max": "8ced1b0c", "c_sam": "3de4ceea", "c_serg": "a8e3a20f", "g_alex": "a2227e9c", "g_lou": "4cf4796c", "g_max": "807358c8", "g_sam": "cb3d34c5", "g_serg": "a16ef14f", "m_f": "b7815b52", "m_m": "392ea9ce"},VX={},vxKey=t=>String(t).replace(/[.\s]+$/,'').trim();
 const gender=()=>P.voice==='f'||P.voice==='m'?P.voice:coach().g||'m';
-const vxPack=o=>o.who?'c_'+o.who:(MP?'m_':'g_')+(o.vg||gender());
+/* la voix qui guide est celle du coach ; « Féminine » = Lou, « Masculine » = Alex */
+const guide=()=>P.voice==='f'?'lou':P.voice==='m'?'alex':coach().id;
+const vxPack=o=>o.who?'c_'+o.who:MP?'m_'+gender():'g_'+guide();
 function vxLoad(n){if(VX[n])return VX[n].p;const v=VX[n]={ok:false};v.p=(async()=>{try{const u='voix/'+n+'.bin?v='+VXV[n];let r=null,C=null;try{C=await caches.open('voix');r=await C.match(u);}catch(e){}
   if(!r){r=await fetch(u);if(!r.ok)throw 0;if(C){try{(await C.keys()).forEach(k=>{if(k.url.includes('/'+n+'.bin')&&!k.url.endsWith(u))C.delete(k);});await C.put(u,r.clone());}catch(e){}}}
   const b=await r.arrayBuffer(),L=new DataView(b).getUint32(0,true);v.i=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));v.b=b;v.o=4+L;v.ok=true;return true;}catch(e){delete VX[n];return false;}})();return v.p;}
@@ -2206,7 +2208,8 @@ async function vxPlay(n,L,o,tok){const c=actx(),v=VX[n];if(!c||!v)return false;i
   const g=c.createGain();g.gain.value=(o.vol!=null?o.vol:1)*1.15;g.connect(c.destination);
   const next=()=>{if(tok!==VTOK)return;if(i>=B.length){VSRC=null;if(o.onDone)o.onDone();return;}const s=c.createBufferSource();s.buffer=B[i++];s.connect(g);s.onended=()=>setTimeout(next,i<B.length?(o.gap?o.gap/2:90):0);VSRC=s;s.start();};next();return true;}catch(e){return false;}}
 /* on charge les voix utiles dès que l'appli est posée */
-function vxWarm(){if(!P.sound||!quiz())return;vxLoad('c_'+coach().id);vxLoad('g_'+gender());}
+function vxWarm(){if(!P.sound||!quiz())return;vxLoad('c_'+coach().id);vxLoad('g_'+guide());
+ try{caches.open('voix').then(async C=>{(await C.keys()).forEach(k=>{const m=k.url.match(/voix\/(\w+)\.bin\?v=(\w+)/);if(m&&VXV[m[1]]!==m[2])C.delete(k);});});}catch(e){}}
 setTimeout(vxWarm,2500);
 
 $('#v-today').addEventListener('toggle',e=>{if(e.target.id==='tPh')phOpen=e.target.open;},true);
