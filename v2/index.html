@@ -94,6 +94,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 
 details.card{gap:0}details.card>.tile{width:100%;margin-top:8px}details.card[open]>*:not(summary){margin-top:12px}details.card .seg button:not([aria-pressed="true"]),details.card .tile{background:var(--soft)}details.card>summary{min-height:32px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}details.card>summary::-webkit-details-marker{display:none}details.card>summary::after{content:'›';margin-left:auto;font-size:22px;line-height:1;color:var(--mut);transition:transform .15s}details.card[open]>summary::after{transform:rotate(90deg)}
 .demo{background:#21242B;border-radius:18px;overflow:hidden;padding:4px 8px;width:100%;box-sizing:border-box}
+#sndBar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:80;min-height:54px;border:0;border-radius:16px;background:#F5B961;color:#1B1204;font:inherit;font-weight:700;font-size:16px;box-shadow:0 8px 26px rgba(0,0,0,.4)}
 #sheet.full #panel{top:0!important;bottom:0!important;transform:none!important;max-height:none!important;border-radius:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 18px)}#sheet.full .scrim{background:var(--bg)}#sheet.full .grab{display:none}
 #sheet.hel .scrim{background:#0B2230}#sheet.hel #panel{padding:0!important;max-width:none;width:auto;margin:0;overflow:hidden;background:linear-gradient(168deg,#0B2230 0%,#0D4A48 38%,#17815F 66%,#E9A765 100%)}
 .helB{position:absolute;inset:0;overflow:hidden}.helB i{position:absolute;width:120vmax;height:120vmax;border-radius:50%;opacity:.75;animation:helB 16s ease-in-out infinite alternate}
@@ -832,7 +833,7 @@ let VO=null,VG=null,VTOK=0;
 function pickVoice(g){try{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(!vs.length)return null;const sc=v=>(/premium/i.test(v.name)?8:0)+(/enhanced|améliorée|amélioré|natural|neural/i.test(v.name)?5:0)+(/fr[-_]FR/i.test(v.lang)?2:0)+(NOVELTY.test(v.name)?-10:0);
  const want=g==='m'?MAS:FEM,other=g==='m'?FEM:MAS;let c=vs.filter(v=>want.test(v.name)&&!NOVELTY.test(v.name));if(!c.length)c=vs.filter(v=>(g==='m'?/eddy|reed|rocko|grandpa/i:/\bflo\b|sandy|shelley/i).test(v.name+' '+v.voiceURI));if(!c.length)c=vs.filter(v=>!other.test(v.name)&&!NOVELTY.test(v.name));if(!c.length)c=vs;return c.slice().sort((a,b)=>sc(b)-sc(a))[0];}catch(e){return null;}}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{VO=null;});}catch(e){}
-function say(t,o){o=o||{};if(!P.sound||!t)return;const n=vxPack(o),L=vxPlan(n,t),tok=++VTOK;vxStop();try{speechSynthesis.cancel();}catch(e){}
+function say(t,o){o=o||{};if(!P.sound||!t)return;const n=vxPack(o),L=vxPlan(n,t),tok=++VTOK;vxStop();try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){}actx();
  if(L){vxPlay(n,L,o,tok).then(ok=>{if(!ok&&tok===VTOK)sayDev(t,o);});return;}
  if(!(VX[n]&&VX[n].ok)){const w=vxLoad(n);if(o.wait){Promise.race([w,new Promise(r=>setTimeout(()=>r(false),6000))]).then(()=>{if(tok!==VTOK)return;const Q=vxPlan(n,t);if(Q)vxPlay(n,Q,o,tok).then(ok=>{if(!ok&&tok===VTOK)sayDev(t,o);});else sayDev(t,o);});return;}}
  sayDev(t,o);}
@@ -842,8 +843,32 @@ function sayDev(t,o){o=o||{};if(!('speechSynthesis' in window))return;const g=o.
   let fired=false;const go=()=>{if(fired)return;fired=true;setTimeout(next,i<parts.length?(o.gap||350):0);};u.onend=go;u.onerror=go;setTimeout(go,2500+u.text.length*110/(u.rate||1));speechSynthesis.speak(u);};
  try{if(!o.queue&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();setTimeout(next,120);}else next();}catch(e){}}
 const hush=()=>{VTOK++;vxStop();try{speechSynthesis.cancel();}catch(e){}};
-let ACTX=null;function actx(){if(!ACTX){try{ACTX=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ACTX&&ACTX.state==='suspended')ACTX.resume();return ACTX;}
-function beep(f,d,v){if(!P.sound)return;const c=actx();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=f||880;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime((v||.25)*(adaptToday().silence?.35:1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15));o.connect(g).connect(c.destination);o.start(t);o.stop(t+(d||.15)+.05);}
+/* moteur du son. Trois pièges de l'iPhone sont traités ici :
+   1. le bouton silencieux coupe Web Audio, sauf si la page déclare du « média » ;
+   2. après un passage en arrière-plan, le moteur peut rester muet tout en se disant actif : on le recrée au toucher suivant ;
+   3. il ne démarre que pendant un toucher : say() et beep() l'ouvrent donc tout de suite, avant de charger une voix. */
+let ACTX=null,ABUS=null,AMET=null,ADIRTY=false,GT=0,AIT=0,AEL=null,ALOG=[];
+const alog=t=>{ALOG.push(new Date().toTimeString().slice(0,8)+' '+t);if(ALOG.length>14)ALOG.shift();};
+const inTouch=()=>navigator.userActivation?navigator.userActivation.isActive:Date.now()-GT<900;
+const sndMix=()=>P.snd==='mix';
+function sndType(on){try{if(navigator.audioSession){const t=on?(sndMix()?'ambient':'playback'):'auto';if(navigator.audioSession.type!==t)navigator.audioSession.type=t;}}catch(e){alog('session '+e.name);}
+ /* iPhone plus anciens : une piste vide en boucle joue le même rôle */
+ if(PLAT.ios&&!navigator.audioSession)try{if(on&&!sndMix()){if(!AEL){AEL=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACA'+'gICA'.repeat(266)+'gIA=');AEL.loop=true;AEL.setAttribute('playsinline','');}if(AEL.paused&&inTouch())AEL.play().catch(e=>alog('piste '+e.name));}else if(AEL)AEL.pause();}catch(e){}}
+function actx(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const g=inTouch();
+ if(ACTX&&(ACTX.state==='closed'||ADIRTY&&g)){try{ACTX.onstatechange=null;ACTX.close();}catch(e){}ACTX=null;alog('moteur recréé');}
+ sndType(true);
+ if(!ACTX){try{ACTX=new AC();ADIRTY=false;ABUS=ACTX.createGain();AMET=ACTX.createAnalyser();AMET.fftSize=1024;ABUS.connect(AMET);AMET.connect(ACTX.destination);const me=ACTX;me.onstatechange=()=>alog('état '+me.state);if(MAE){MAE=null;if(MP&&MP.phase==='run'&&!MP.pausedAt)setTimeout(medSound,50);}}catch(e){alog('création '+e.name);ACTX=null;return null;}}
+ if(ACTX.state!=='running'){try{const r=ACTX.resume();if(r&&r.catch)r.catch(e=>alog('reprise '+e.name));}catch(e){}
+  if(g)try{const b=ACTX.createBuffer(1,1,22050),q=ACTX.createBufferSource();q.buffer=b;q.connect(ACTX.destination);q.start(0);}catch(e){}}
+ clearTimeout(AIT);AIT=setTimeout(sndRest,30000);return ACTX;}
+/* hors séance, on rend le son au téléphone : la musique d'une autre appli peut reprendre */
+function sndRest(){if(PL||MP||VSRC){AIT=setTimeout(sndRest,30000);return;}try{if(ACTX&&ACTX.state==='running')ACTX.suspend();}catch(e){}sndType(false);}
+async function sndReady(c){if(c.state==='running')return true;const t=Date.now();while(Date.now()-t<1500){if(c.state==='running')return true;await new Promise(r=>setTimeout(r,60));}return c.state==='running';}
+function sndBar(on){let b=$('#sndBar');if(!on){if(b)b.remove();return;}if(b||!P.sound||$('#player').hidden)return;b=document.createElement('button');b.id='sndBar';b.type='button';b.textContent='Son coupé. Touche ici pour le remettre';document.body.append(b);}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{GT=Date.now();if(ev==='click'&&P.sound&&(PL||MP)&&(ADIRTY||$('#sndBar'))){actx();sndBar(false);}},true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ACTX){ADIRTY=true;alog('arrière-plan');}return;}if(ACTX&&(PL||MP)){alog('retour');if(PLAT.ios)sndBar(true);else actx();}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&ACTX)ADIRTY=true;});
+function beep(f,d,v){if(!P.sound)return;const c=actx();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=f||880;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime((v||.25)*(adaptToday().silence?.35:1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.15));o.connect(g).connect(ABUS||c.destination);o.start(t);o.stop(t+(d||.15)+.05);}
 const NUM=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf','vingt'];
 let WL=null;async function wake(on){try{if(on&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null;});}if(!on&&WL){WL.release();WL=null;}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PL&&!PL.done)wake(true);});
@@ -898,7 +923,7 @@ function enterStep(){const s=cur();if(!s)return finish();PL.t0=Date.now();PL.sai
  voiceEnter(s);render();}
 function voiceEnter(s){const e=s.ex&&EX[s.ex];
  if(s.k==='more'){PL.tours=s.n;const B=defBest(PL.meta.ch);if(B&&s.n>B)csay(s.n+' tours. '+coach().rec);else say(s.n+' tours. Encore un, ou on s’arrête là ?');}
- else if(s.k==='intro'){csay(s.txt);vxLoad('g_'+guide());}
+ else if(s.k==='intro'){csay(s.txt,null,1);vxLoad('g_'+guide());}
  else if(s.k==='timed')say(s.name+'. '+s.tip);
  else if(s.k==='trans'){if(s.short)say(e.name);else say((PL.i<4?'':'Exercice suivant. ')+e.name+'. '+firstSentence(e.setup));}
  else if(s.k==='reps'){const T=s.r;say((s.side?'Côté '+s.side+'. ':'')+'Série '+s.set+'. '+T[0]+' à '+T[1]+' répétitions.'+(s.tempo==='lent'?' Trois secondes à la descente.':''));}
@@ -990,7 +1015,7 @@ function pullSheet(){PL.pausedAt=PL.pausedAt||Date.now();hush();const s=cur();co
    enterStep();}};});}
 function quitAsk(){PL.pausedAt=PL.pausedAt||Date.now();hush();openSheet(`<h2 style="font-size:24px">Arrêter la séance ?</h2><p class="hint" style="margin:0">${PL.sets.length||PL.i>4?'Ce que tu as fait sera enregistré.':'Rien n’a encore été fait.'}</p><button class="cta" id="qStop">Arrêter et enregistrer</button><button class="ghost" id="qDrop">Arrêter sans enregistrer</button><button class="ghost" id="qBack">Continuer</button>`,p=>{p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.onclick=null;closeSheet();
   if(b.id==='qBack'){PL.t0+=Date.now()-PL.pausedAt;PL.pausedAt=0;render();}if(b.id==='qStop')finish();if(b.id==='qDrop')closePlayer();};});}
-function closePlayer(){clearInterval(TICK);hush();PL=null;$('#player').hidden=true;$('#player').innerHTML='';document.documentElement.style.overflow='';wake(false);renderToday();}
+function closePlayer(){clearInterval(TICK);hush();sndBar(false);PL=null;$('#player').hidden=true;$('#player').innerHTML='';document.documentElement.style.overflow='';wake(false);renderToday();}
 
 /* bilan : un seul RPE en fin de séance */
 function finish(){if(!PL||PL.done)return;PL.done=true;clearInterval(TICK);hush();wake(false);const min=Math.max(1,Math.round((Date.now()-PL.start)/60000));PL.min=min;
@@ -1063,9 +1088,11 @@ function medStart(k){vxLoad('m_'+gender());const M=medPlan(k);actx();MP=Object.a
  $('#player').hidden=false;$('#player').className='med';document.documentElement.style.overflow='hidden';wake(true);medRenderBefore();}
 function medRenderBefore(){$('#player').innerHTML=`<div class="row sb"><span class="small b" style="opacity:.75">${esc(MP.title)} · ${MP.min} min</span><button class="pbtn" id="mdQuit" aria-label="Fermer" style="width:44px;min-height:44px;padding:0">${ICO.x}</button></div><h1 style="font-size:30px">Ton stress, là, maintenant ?</h1><span class="small" style="opacity:.75">0 = très calme, 10 = très tendu. Facultatif.</span>
  <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">${[0,2,4,6,8,10].map(n=>`<button class="pbtn" data-st="${n}">${n}</button>`).join('')}</div><div style="flex:1"></div><button class="pbtn main" id="mdGo">${MP.sleep?'Commencer · l’écran va s’assombrir':'Commencer'}</button>`;}
-function medGo(){MP.phase='run';MP.t0=Date.now();const st=store.get('mset',{mus:0,nat:'pluie'});
- try{const c=actx();if(c&&(st.mus>=0||st.nat!=='off')){MAE=MAE||makeAE(c);MAE.start({piece:st.mus>=0?st.mus:null,nats:st.nat==='off'?[]:[st.nat],tune:432,vm:.5,vn:.5});}}catch(e){}
+function medGo(){MP.phase='run';MP.t0=Date.now();
+ medSound();
  medRender();clearInterval(TICK);TICK=setInterval(medTick,250);}
+function medSound(){const st=store.get('mset',{mus:0,nat:'pluie'});
+ try{const c=actx();if(c&&(st.mus>=0||st.nat!=='off')){MAE=MAE||makeAE(c);MAE.start({piece:st.mus>=0?st.mus:null,nats:st.nat==='off'?[]:[st.nat],tune:432,vm:.5,vn:.5});}}catch(e){}}
 function medRender(){const D=MP.min*60;$('#player').innerHTML=`<div class="row sb"><span class="small b" style="opacity:.7">${esc(MP.title)}</span><button class="pbtn" id="mdQuit" aria-label="Arrêter" style="width:44px;min-height:44px;padding:0">${ICO.x}</button></div>
  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;${MP.sleep?'opacity:.35':''}"><div class="breath" id="mdB"></div><b class="big" id="mdT" style="font-size:44px">${mmss(D)}</b><p id="mdL" style="margin:0;text-align:center;min-height:3em;opacity:.85;max-width:320px"></p></div>
  <div class="grid2"><button class="pbtn" id="mdPause">${MP.pausedAt?'Reprendre':'Pause'}</button><button class="pbtn" id="mdEnd">Terminer</button></div>`;}
@@ -1078,7 +1105,7 @@ function medDone(){if(!MP)return;clearInterval(TICK);hush();try{if(MAE&&MAE.on){
  const done=Math.round((Date.now()-MP.t0)/60000);if(MP.sleep){medSave(done);return medClose();}
  MP.phase='after';$('#player').innerHTML=`<h1 style="font-size:30px">Et maintenant, ton stress ?</h1><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">${[0,2,4,6,8,10].map(n=>`<button class="pbtn" data-sa="${n}">${n}</button>`).join('')}</div><div style="flex:1"></div><button class="pbtn main" id="mdFin">Terminer</button>`;MP.doneMin=done;}
 function medSave(min){const L=store.get('meditLog',[]);L.push({d:today(),k:MP.k,min:Math.max(1,min),before:MP.before,after:MP.after,prog:MP.prog});store.set('meditLog',L);}
-function medClose(){clearInterval(TICK);hush();try{if(MAE&&MAE.on)MAE.stop(2);}catch(e){}MP=null;$('#player').hidden=true;$('#player').innerHTML='';$('#player').className='';document.documentElement.style.overflow='';wake(false);if(TAB==='medit')renderMedit();else renderToday();}
+function medClose(){clearInterval(TICK);hush();sndBar(false);try{if(MAE&&MAE.on)MAE.stop(2);}catch(e){}MP=null;$('#player').hidden=true;$('#player').innerHTML='';$('#player').className='';document.documentElement.style.overflow='';wake(false);if(TAB==='medit')renderMedit();else renderToday();}
 $('#player').addEventListener('click',e=>{if(!MP)return;const b=e.target.closest('button');if(!b)return;actx();
  if(b.dataset.st){MP.before=+b.dataset.st;$$('#player [data-st]').forEach(x=>x.style.cssText=x===b?'background:#EFEAF8;color:#1B1530':'');return;}
  if(b.id==='mdGo')return medGo();
@@ -1213,12 +1240,12 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
  <h3 style="font-size:18px">Autorisé pour toi</h3>${tg('bikeOK','Vélo (home trainer)',o.bikeOK)}${KNE.map(k=>tg(k,EX[k].name,o[k],'jambes')).join('')}
  <h3 style="font-size:18px">Vélo</h3><label class="f">FTP (watts) · test toutes les 6 semaines<input type="number" inputmode="numeric" id="sFtp" value="${store.get('ftp','')||''}" placeholder="après ton premier test MyWhoosh"></label><a class="ghost" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="../mywhoosh/Seances_MyWhoosh_Sport.zip" download>Télécharger les 10 séances MyWhoosh</a><button class="ghost" id="sSaveFtp">Enregistrer la FTP</button><span class="xs mut">Les séances MyWhoosh sont en % de FTP : elles se recalent toutes seules.</span>
  ${P.sexe==='f'?'<h3 style="font-size:18px">Cycle</h3>'+tg('cycleOn','Suivre mes règles dans le scan',o.cycleOn):''}${P.cycleOn?`<div class="grid2"><label class="f">Début des dernières règles<input type="date" id="sLp" value="${P.lastPeriod||''}"></label><label class="f">Durée du cycle (jours)<input type="number" id="sCl" value="${P.cycleLen||28}"></label></div>`:''}
- <h3 style="font-size:18px">Coach vocal</h3>${tg('sound','Voix et bips',o.sound)}${tg('autoCount','La voix compte les répétitions',o.autoCount,'mains libres : la série s’arrête toute seule')}<span class="small b mut">Décompte sonore, effort et repos</span><div class="seg">${[10,5,3].map(n=>`<button data-cd="${n}" aria-pressed="${(P.cd||10)===n}">${n} s</button>`).join('')}</div><span class="xs mut">Pour les répétitions, seules les 3 dernières secondes sonnent : la voix compte déjà.</span><div class="seg">${[['auto','Mon coach'],['f','Féminine'],['m','Masculine']].map(([k,l])=>`<button data-vg="${k}" aria-pressed="${(P.voice||'auto')===k}">${l}</button>`).join('')}</div><p class="xs mut" style="margin:0">« Mon coach » : la voix qui guide les exercices suit celle de ton coach. Les voix se chargent une fois, puis marchent hors connexion.</p>
+ <h3 style="font-size:18px">Coach vocal</h3><button class="cta" id="sSon">Tester le son</button>${PLAT.ios?`<span class="small b mut">Pendant tes séances</span><div class="seg"><button data-snd="media" aria-pressed="${!sndMix()}">Voix toujours audible</button><button data-snd="mix" aria-pressed="${sndMix()}">Avec ma musique</button></div><span class="xs mut">« Toujours audible » : même en mode silencieux, mais ta musique s’arrête. « Avec ma musique » : les deux ensemble, mais le mode silencieux coupe la voix.</span>`:''}${tg('sound','Voix et bips',o.sound)}${tg('autoCount','La voix compte les répétitions',o.autoCount,'mains libres : la série s’arrête toute seule')}<span class="small b mut">Décompte sonore, effort et repos</span><div class="seg">${[10,5,3].map(n=>`<button data-cd="${n}" aria-pressed="${(P.cd||10)===n}">${n} s</button>`).join('')}</div><span class="xs mut">Pour les répétitions, seules les 3 dernières secondes sonnent : la voix compte déjà.</span><div class="seg">${[['auto','Mon coach'],['f','Féminine'],['m','Masculine']].map(([k,l])=>`<button data-vg="${k}" aria-pressed="${(P.voice||'auto')===k}">${l}</button>`).join('')}</div><p class="xs mut" style="margin:0">« Mon coach » : la voix qui guide les exercices suit celle de ton coach. Les voix se chargent une fois, puis marchent hors connexion.</p>
  <h3 style="font-size:18px">Parcours</h3>${segRow('wk','Semaine actuelle du parcours',[[1,'1'],[4,'4'],[9,'9'],[weekNo(),'Garder ('+weekNo()+')']],weekNo())}
  <h3 style="font-size:18px">Rappels</h3>${remindersBlock()}
  <h3 style="font-size:18px">${PLAT.android?'Raccourcis':'Raccourci Siri'}</h3>${shortcutBlock(url)}<div class="row"><input type="text" readonly value="${esc(url)}#go" id="sUrl" aria-label="Adresse de la séance du jour"><button class="ghost" style="width:auto" id="sCopyUrl">Copier</button></div>
  <h3 style="font-size:18px">Sauvegarde</h3><p class="hint" style="margin:0">Tes données ne vivent que sur ce téléphone. Enregistre une copie dans Fichiers › iCloud Drive chaque dimanche : ${bkTxt()}. Elle contient aussi tes photos.</p><div class="grid2"><button class="ghost" id="sExp">Enregistrer une copie</button><label class="ghost" style="display:grid;place-items:center">Importer<input type="file" accept="application/json,.json" id="sImp" hidden></label></div>
- <p class="xs mut" style="margin:0">Version du 26/12 15:45. Silhouettes adaptées de MuscleMap (licence MIT). Cap 82 est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
+ <p class="xs mut" style="margin:0">Version du 27/12 10:42. Silhouettes adaptées de MuscleMap (licence MIT). Cap 82 est un outil de suivi, pas un avis médical : ton kiné et ton médecin ont le dernier mot.</p>`,p=>{
   groupSettings(p);
   bindSegTog(p,P,k=>{if(k==='mus'||k==='velo'){P.jours=null;}});bindSegTog(p,o,k=>{if(k==='bikeOK')store.set('bikeOK',o.bikeOK);if(KNE.includes(k)){const KK=kneeOK();KK[k]=o[k];store.set('kneeOK',KK);}
    if(k==='cycleOn'){P.cycleOn=o.cycleOn;saveP();openSettings();}if(k==='autoCount'||k==='sound'){P[k]=o[k];saveP();}});
@@ -1227,6 +1254,7 @@ function openSettings(){const K=kneeOK(),o={bikeOK:bikeOK(),cycleOn:P.cycleOn,au
    if(b.id==='sSaveP'&&readProfileForm()){if($('#sNom')){store.set('nom',$('#sNom').value.trim());document.title=nomApp();}if(!P.trainer)P.velo=0;saveP();applyKb();toast('Profil enregistré : plan, eau et zones recalculés.');}
    if(b.id==='sSaveFtp'){const f=+$('#sFtp').value;if(f>=60&&f<=500){store.set('ftp',f);store.set('ftpDate',today());toast('FTP '+f+' W enregistrée.');}else toast('FTP entre 60 et 500 W.');}
    if(b.dataset.cd){P.cd=+b.dataset.cd;saveP();p.querySelectorAll('[data-cd]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+   if(b.dataset.snd){P.snd=b.dataset.snd;saveP();p.querySelectorAll('[data-snd]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(ACTX)ADIRTY=true;}
    if(b.dataset.vg){P.voice=b.dataset.vg;saveP();VO=null;p.querySelectorAll('[data-vg]').forEach(x=>x.setAttribute('aria-pressed',x===b));say('Voici ma voix.',{wait:1});}
    if(b.dataset.sk==='wk'){store.set('start',addD(monday(today()),-7*(+b.dataset.sv-1)));toast('Parcours : semaine '+b.dataset.sv+'.');}
    if(b.dataset.but){P.but=b.dataset.but;saveP();if(P.but==='poids'&&P.cible>=curKg())toast('Indique ton poids visé dans « Poids », tout en haut.');openSettings();return;}
@@ -1732,12 +1760,12 @@ async function diag(){const o=[],ad=(n,ok,t)=>o.push([n,ok,t]);let ls=false;try{
  ad('Date du téléphone',true,dlong(today()));ad('Questionnaire',!!quiz(),quiz()?LOG().length+' séance(s) enregistrée(s)':'à remplir');return o;}
 async function openDiag(){openSheet('<h2 style="font-size:26px">Contrôle en cours…</h2>');const o=await diag();const ic=x=>x===true?'✅':x===null?'ℹ️':'⚠️',bad=o.filter(x=>x[1]===false).length;
  $('#panel').innerHTML=`<div class="grab"></div><h2 style="font-size:27px">${bad?bad+' point'+(bad>1?'s':'')+' à voir':'Ton téléphone est prêt'}</h2><div class="card"><div class="list">${o.map(x=>`<div style="align-items:flex-start"><span>${ic(x[1])} <b>${x[0]}</b>${x[2]?`<br><span class="xs mut">${x[2]}</span>`:''}</span></div>`).join('')}</div></div>
- <button class="cta" id="dgS">Écouter un bip et la voix</button><p class="xs mut" style="margin:0">Rien entendu ? Monte le volume et vérifie le mode silencieux.</p><button class="ghost" id="dgC">Copier le résultat</button><button class="ghost" id="dgX">Fermer</button>`;
- $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dgS'){const s=P.sound;P.sound=true;actx();beep(880,.25);setTimeout(()=>{say('Cap 82 est prêt. Bonne séance.');P.sound=s;},500);}
+ <button class="cta" id="dgS">Tester le son</button><button class="ghost" id="dgC">Copier le résultat</button><button class="ghost" id="dgX">Fermer</button>`;
+ $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dgS'){$('#panel').onclick=null;return openSon();}
   if(b.id==='dgC')navigator.clipboard.writeText(nomApp()+' · version '+APPV+'\n'+navigator.userAgent+'\n'+o.map(x=>ic(x[1])+' '+x[0]+(x[2]?' : '+x[2]:'')).join('\n')).then(()=>toast('Copié : colle-le dans la conversation.'),()=>toast('Copie impossible ici.'));
   if(b.id==='dgX'){$('#panel').onclick=null;closeSheet();}};}
 document.addEventListener('click',e=>{if(e.target.closest('#sDiag'))openDiag();});
-const APPV='26/12 15:45';
+const APPV='27/12 10:42';
 
 
 /* ================= démonstrations animées (dessins originaux) ================= */
@@ -2199,18 +2227,41 @@ const guide=()=>P.voice==='f'?'lou':P.voice==='m'?'alex':coach().id;
 const vxPack=o=>o.who?'c_'+o.who:MP?'m_'+gender():'g_'+guide();
 function vxLoad(n){if(VX[n])return VX[n].p;const v=VX[n]={ok:false};v.p=(async()=>{try{const u='voix/'+n+'.bin?v='+VXV[n];let r=null,C=null;try{C=await caches.open('voix');r=await C.match(u);}catch(e){}
   if(!r){r=await fetch(u);if(!r.ok)throw 0;if(C){try{(await C.keys()).forEach(k=>{if(k.url.includes('/'+n+'.bin')&&!k.url.endsWith(u))C.delete(k);});await C.put(u,r.clone());}catch(e){}}}
-  const b=await r.arrayBuffer(),L=new DataView(b).getUint32(0,true);v.i=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));v.b=b;v.o=4+L;v.ok=true;return true;}catch(e){delete VX[n];return false;}})();return v.p;}
+  const b=await r.arrayBuffer(),L=new DataView(b).getUint32(0,true);v.i=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));v.b=b;v.o=4+L;v.ok=true;return true;}catch(e){alog('chargement '+n+' '+(e&&e.name||'échec'));delete VX[n];return false;}})();return v.p;}
 /* découpe en phrases connues, les plus longues d'abord ; null si une partie manque */
 function vxPlan(n,t){const v=VX[n];if(!v||!v.ok)return null;const has=x=>v.i[vxKey(x)];if(has(t))return [has(t)];const S=(String(t).match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim()).filter(Boolean),o=[];for(let i=0;i<S.length;){let j=S.length,h=null;for(;j>i;j--){h=has(S.slice(i,j).join(' '));if(h)break;}if(!h)return null;o.push(h);i=j;}return o.length?o:null;}
 let VSRC=null;const vxStop=()=>{if(VSRC){try{VSRC.onended=null;VSRC.stop();}catch(e){}VSRC=null;}};
-async function vxPlay(n,L,o,tok){const c=actx(),v=VX[n];if(!c||!v)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,400))]);}catch(e){}if(c.state!=='running')return false;}
+async function vxPlay(n,L,o,tok){const c=actx(),v=VX[n];if(!c||!v)return false;if(!await sndReady(c)){alog('voix bloquée, moteur '+c.state);if(PL||MP)sndBar(true);return false;}if(tok!==VTOK)return true;
  try{const B=await Promise.all(L.map(([s,l])=>new Promise((ok,no)=>c.decodeAudioData(v.b.slice(v.o+s,v.o+s+l),ok,no))));if(tok!==VTOK)return true;vxStop();let i=0;
-  const g=c.createGain();g.gain.value=(o.vol!=null?o.vol:1)*1.15;g.connect(c.destination);
-  const next=()=>{if(tok!==VTOK)return;if(i>=B.length){VSRC=null;if(o.onDone)o.onDone();return;}const s=c.createBufferSource();s.buffer=B[i++];s.connect(g);s.onended=()=>setTimeout(next,i<B.length?(o.gap?o.gap/2:90):0);VSRC=s;s.start();};next();return true;}catch(e){return false;}}
+  const g=c.createGain();g.gain.value=(o.vol!=null?o.vol:1)*1.15;g.connect(ABUS||c.destination);
+  const next=()=>{if(tok!==VTOK)return;if(i>=B.length){VSRC=null;if(o.onDone)o.onDone();return;}const s=c.createBufferSource();s.buffer=B[i++];s.connect(g);s.onended=()=>setTimeout(next,i<B.length?(o.gap?o.gap/2:90):0);VSRC=s;s.start();};next();return true;}catch(e){alog('lecture '+(e&&e.name||'erreur'));return false;}}
 /* on charge les voix utiles dès que l'appli est posée */
 function vxWarm(){if(!P.sound||!quiz())return;vxLoad('c_'+coach().id);vxLoad('g_'+guide());
  try{caches.open('voix').then(async C=>{(await C.keys()).forEach(k=>{const m=k.url.match(/voix\/(\w+)\.bin\?v=(\w+)/);if(m&&VXV[m[1]]!==m[2])C.delete(k);});});}catch(e){}}
 setTimeout(vxWarm,2500);
+
+/* ================= test du son, pas à pas ================= */
+function openSon(){const R={},T=[['bip','Un bip','C’est le son du décompte.'],['dec','Le décompte','Cinq bips puis un signal final.'],['coach','La voix de ton coach','Une phrase de '+coach().n+'.'],['guide','La voix des exercices','Celle qui annonce les séries.'],['dev','La voix du téléphone','Seulement un secours, si les autres ne chargent pas.']];let live='';
+ const met=ms=>new Promise(ok=>{let m=0;const b=new Float32Array(1024),t=Date.now(),I=setInterval(()=>{try{AMET.getFloatTimeDomainData(b);for(const x of b)m=Math.max(m,Math.abs(x));}catch(e){}if(Date.now()-t>ms){clearInterval(I);ok(m);}},30);});
+ const run=async k=>{const s0=P.sound;P.sound=true;const r=R[k]={};hush();if(k!=='dev')actx();const c=ACTX,t0=c?c.currentTime:0;let w=1600;
+  if(k==='bip')beep(880,.6,.4);
+  if(k==='dec'){w=6200;[0,1,2,3,4].forEach(i=>setTimeout(()=>beep(i>1?1100:880,.12,.35),i*1000));setTimeout(()=>beep(1320,.45,.4),5000);}
+  if(k==='coach'){csay(coach().day[0],null,1);w=4500;}
+  if(k==='guide'){say('Pompes au sol. Série 1. 8 à 10 répétitions.',{wait:1});w=4500;}
+  if(k==='dev'){r.dev=true;const n=('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).length:0;r.fr=n;sayDev('Ceci est la voix de ton téléphone.');P.sound=s0;return draw();}
+  live=k;draw();const pk=k==='coach'?'c_'+coach().id:k==='guide'?'g_'+guide():'';if(pk){const t=Date.now();r.load=await Promise.race([vxLoad(pk),new Promise(x=>setTimeout(()=>x(false),8000))]);r.ms=Date.now()-t;}
+  r.peak=ACTX?await met(w):0;r.state=ACTX?ACTX.state:'absent';r.clock=!!(ACTX&&(ACTX!==c||ACTX.currentTime>t0+.2));live='';P.sound=s0;draw();};
+ const verdict=()=>{const H=k=>R[k]&&R[k].h,E=['bip','dec','coach','guide'],no=E.filter(k=>H(k)===false),yes=E.filter(k=>H(k)===true);if(!no.length&&yes.length>=3)return ['ok','Le son marche. Tu peux lancer une séance.'];if(!no.length)return null;
+  const mute=no.filter(k=>R[k].peak>.02);if(no.length&&no.every(k=>R[k].peak>.02))return ['warn',yes.length?'L’appli envoie bien du son, mais une partie ne sort pas. Copie le rapport et envoie-le à la personne qui t’a donné l’appli.':'L’appli envoie bien du son, mais ton iPhone ne le sort pas. Dans l’ordre : monte le volume pendant qu’un son joue, coupe le Bluetooth, vérifie « Voix toujours audible » dans Réglages › Voix et sons, puis ferme et rouvre l’appli.'];
+  return ['warn','L’appli n’arrive pas à produire ce son sur ton téléphone. Copie le rapport et envoie-le à la personne qui t’a donné l’appli : il dit où ça bloque.'];};
+ const rep=()=>nomApp()+' · version '+APPV+'\n'+navigator.userAgent+'\nInstallée : '+(PLAT.standalone?'oui':'non')+' · réglage : '+(sndMix()?'avec ma musique':'toujours audible')+' · voix et bips : '+(P.sound?'oui':'NON')+'\nSession audio : '+(navigator.audioSession?navigator.audioSession.type:'non gérée')+' · moteur : '+(ACTX?ACTX.state+' '+ACTX.sampleRate:'absent')+' · coach : '+coach().id+'\n'+T.map(([k,n])=>{const r=R[k];return n+' : '+(!r?'pas testé':(r.h===true?'ENTENDU':r.h===false?'RIEN':'sans réponse')+(r.dev?' · '+r.fr+' voix françaises':' · signal '+(r.peak||0).toFixed(2)+' · '+r.state+(r.clock?'':' · horloge arrêtée')+(r.load!=null?' · voix '+(r.load?'chargée en '+r.ms+' ms':'NON CHARGÉE'):'')));}).join('\n')+'\nJournal : '+(ALOG.join(' | ')||'vide');
+ const draw=()=>{const v=verdict(),y=$('#panel').scrollTop;$('#panel').innerHTML=`<div class="grab"></div><h2 style="font-size:27px">Test du son</h2><p class="hint" style="margin:0">Touche chaque son, écoute, puis réponds. 1 minute.</p>${P.sound?'':'<div class="alert warn">« Voix et bips » est désactivé dans les Réglages : tes séances seront muettes.</div>'}
+  ${T.map(([k,n,s],i)=>{const r=R[k]||{};return `<div class="card" style="gap:10px"><div class="row sb" style="gap:12px"><span style="flex:1;min-width:0"><b>${i+1}. ${n}</b><br><span class="xs mut">${s}</span></span><button class="ghost" data-sn="${k}" style="flex:none;width:auto;min-width:112px;padding:0 14px">${live===k?'En cours…':R[k]?'Réécouter':'Écouter'}</button></div>${R[k]&&live!==k?`<div class="grid2"><button class="ghost" data-sh="${k}:1" style="${r.h===true?'background:#D8F0E4;border-color:#1A9D6B':''}">Je l’entends</button><button class="ghost" data-sh="${k}:0" style="${r.h===false?'background:#FBE1D6;border-color:#C4553A':''}">Rien</button></div>`:''}</div>`;}).join('')}
+  ${v?`<div class="alert ${v[0]}">${v[1]}</div>`:''}<button class="${v&&v[0]==='warn'?'cta':'ghost'}" id="snC">Copier le rapport</button><button class="ghost" id="snX">Fermer</button>`;$('#panel').scrollTop=y;};
+ openSheet('');draw();const p=$('#panel');p.onchange=null;p.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.sn){if(!live)run(D.sn);return;}if(D.sh){const [k,h]=D.sh.split(':');R[k].h=h==='1';return draw();}
+  if(b.id==='snC'){const t=rep();const sh=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='width:100%;height:180px';b.after(a);a.select();toast('Copie le texte affiché.');};try{navigator.clipboard.writeText(t).then(()=>toast('Rapport copié.'),sh);}catch(x){sh();}return;}
+  if(b.id==='snX'){hush();p.onclick=null;closeSheet();}};}
+document.addEventListener('click',e=>{if(e.target.closest('#sSon'))openSon();});
 
 $('#v-today').addEventListener('toggle',e=>{if(e.target.id==='tPh')phOpen=e.target.open;},true);
 
