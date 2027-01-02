@@ -140,6 +140,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .apps.cote{gap:5px;padding:14px 2px 6px}.apps.cote .ap,.apps.cote a.ap,.apps.cote .ap svg{width:34px!important;height:34px!important;border-radius:9px!important}.sans-planner .apps a[data-k=planner]{display:none!important}.sans-budget .apps a[data-k=budget]{display:none!important}.sans-style .apps a[data-k=style]{display:none!important}.sans-sport .apps a[data-k=sport]{display:none!important}
 
 @media(max-width:899px){.apps.haut{display:flex;--anneau:var(--bg);--anneau2:var(--ink)}#app{padding-top:calc(var(--safeT) + 8px)}#v-plan,#v-repas,#v-medit,#v-prog{padding-top:10px}}
+/* ===== iPhone : tout en verre ===== */
+:root{--g1:rgba(255,255,255,.8);--g2:rgba(255,255,255,.56);--gb:rgba(255,255,255,.95);--gs:rgba(20,35,70,.13);--gf:rgba(255,255,255,.96);--gf2:rgba(252,252,255,.92);--go:.5}:root[data-s=nuit],body[data-s=nuit]{--g1:rgba(52,70,134,.66);--g2:rgba(34,48,100,.5);--gb:rgba(255,255,255,.26);--gs:rgba(0,0,0,.36);--gf:rgba(34,48,98,.93);--gf2:rgba(24,35,78,.9);--go:.55}
+@media(max-width:899px){body::before{content:'';position:fixed;left:0;right:0;top:-12vh;height:124vh;z-index:-1;pointer-events:none;opacity:var(--go);background:radial-gradient(75% 34% at 0 8%,var(--sky1),transparent 72%),radial-gradient(70% 36% at 105% 44%,var(--far),transparent 72%),radial-gradient(90% 34% at 10% 94%,var(--sea1),transparent 74%)}
+.card:not(.dark):not([style*="background"]),.tile:not([style*="background"]),.tog{background:linear-gradient(160deg,var(--g1),var(--g2));border:0;border-radius:28px;box-shadow:0 8px 26px var(--gs),inset 0 1px 1px var(--gb),inset 1px 0 1px var(--gb),inset 0 -1px 1px rgba(255,255,255,.35)}
+#panel{background:linear-gradient(var(--gf),var(--gf2));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);box-shadow:0 -10px 40px var(--gs),inset 0 1px 1px var(--gb)}
+.cta{border-radius:999px!important;box-shadow:0 5px 16px var(--gs),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 2px rgba(0,0,0,.14)}
+.apps.haut{width:-moz-fit-content;width:fit-content}html,body{background:var(--bg)}body{background:none}.scene{border-radius:30px}.card.dark{border-radius:28px;box-shadow:0 10px 30px var(--gs),inset 0 1px 1px rgba(255,255,255,.3)}.card[style*="background"],.tile[style*="background"]{border-radius:26px;box-shadow:inset 0 1px 1px rgba(255,255,255,.55)}.card .card,.card .tile{box-shadow:none}.ghost,.chip{border-radius:999px}}
+@media(prefers-reduced-transparency:reduce){.card:not(.dark):not([style*="background"]),.tile:not([style*="background"]),.tog,#panel{background:var(--card,var(--solid,#fff))}body::before{display:none}}
 /* ===== Menu iPhone en verre ===== */
 :root{--v1:rgba(255,255,255,.82);--v2:rgba(255,255,255,.72);--vb:rgba(255,255,255,.95);--vo:rgba(90,95,115,.16);--vs:rgba(15,25,55,.24)}:root[data-s=nuit],body[data-s=nuit]{--v1:rgba(46,62,120,.78);--v2:rgba(30,42,90,.7);--vb:rgba(255,255,255,.34);--vo:rgba(255,255,255,.16);--vs:rgba(0,0,0,.5)}
 @media(max-width:899px){#tabs{position:fixed;left:14px;right:14px;top:auto;bottom:calc(env(safe-area-inset-bottom)*.55 + 10px);width:auto;max-width:520px;margin:0 auto;transform:none;padding:5px;gap:0;border:0;border-radius:36px;background:linear-gradient(var(--v1),var(--v2));-webkit-backdrop-filter:blur(18px) saturate(190%)!important;backdrop-filter:blur(18px) saturate(190%)!important;box-shadow:0 10px 30px var(--vs),0 0 0 .5px rgba(60,70,100,.22),inset 0 1px 1px var(--vb),inset 0 -1px 1px var(--vb),inset 1px 0 1px var(--vb),inset -1px 0 1px var(--vb);z-index:20}
@@ -1893,7 +1901,7 @@ async function openDiag(){openSheet('<h2 style="font-size:26px">Contrôle en cou
   if(b.id==='dgC')navigator.clipboard.writeText(nomApp()+' · version '+APPV+'\n'+navigator.userAgent+'\n'+o.map(x=>ic(x[1])+' '+x[0]+(x[2]?' : '+x[2]:'')).join('\n')).then(()=>toast('Copié : colle-le dans la conversation.'),()=>toast('Copie impossible ici.'));
   if(b.id==='dgX'){$('#panel').onclick=null;closeSheet();}};}
 document.addEventListener('click',e=>{if(e.target.closest('#sDiag'))openDiag();});
-const APPV='02/01/2027 e';
+const APPV='02/01/2027 f';
 
 
 /* ================= démonstrations animées (dessins originaux) ================= */
