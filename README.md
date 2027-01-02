@@ -1,9 +1,8 @@
 # Sport
 
-Programme haut du corps sur 8 semaines (+ cycle 2), adapté au genou, avec chrono de séance.
-Site statique servi par Netlify : https://reprise-haut-du-corps.netlify.app
+Application : https://yc5zctpbzk-lang.github.io/sport/v2/ (l'adresse `/sport/` y mène).
 
-- `index.html` : toute l'appli (HTML, CSS, JS dans un seul fichier)
-- `manifest.webmanifest`, `sw.js`, icônes : installation sur l'écran d'accueil et usage hors ligne
-- `netlify.toml` : pas de build, publication du dossier tel quel
-- `source.html` : la même page sans l’en-tête du site, telle qu’elle est publiée dans Claude
+- `v2/index.html` : toute l'appli
+- `v2/lien.js` : connexion commune et échange chiffré avec le planner et les autres appareils
+- `v2/sw.js` : usage hors ligne (augmenter la version à chaque publication)
+- `ancienne.html` : l'ancien Sport, gardé mais plus proposé. Ses données restent dans le navigateur.
